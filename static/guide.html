@@ -1,0 +1,1161 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}.m-jg{display:grid;grid-template-columns:52px 1fr 18px;gap:6px;align-items:center;font-size:10px;margin-top:4px}.m-jg span{color:var(--muted)}.m-jg i{display:block;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--c,#d9a400) var(--v),rgba(127,127,127,.2) var(--v))}.m-jg b{font-size:9.5px;text-align:center;color:#d9a400}.m-jg b.z{color:var(--muted)}
+.m-bulle{background:var(--panel-2);border-radius:9px;border-top-left-radius:2px;padding:7px 9px;margin-top:6px;font-size:11px;line-height:1.45}.m-bulle.moi{background:var(--accent-soft);margin-left:18%;border-radius:9px;border-top-right-radius:2px}.m-prop{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 8px;margin-top:6px}.m-prop b{display:block}.m-saisie{margin-top:8px;border:1px solid var(--line);background:var(--panel-2);border-radius:8px;padding:6px 9px;font-size:10.5px;color:var(--muted)}
+.m-frise{display:block;width:100%;height:auto}.m-frise text{font:9px var(--f-body);fill:var(--muted)}.m-frise .fort{fill:var(--ink);font-weight:600}
+</style></head><body>
+<title>Cockpit Running · Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Mise en page : un carnet de bord qui suit le trajet d'une donnée, de la montre à la base puis de la base à la montre.
+   Bande-annonce animée en tête, sommaire collant à gauche, écrans de l'application reconstitués à droite du texte. */
+:root{
+  --bg:#f3f4f6; --panel:#ffffff; --panel-2:#eef0f3; --ink:#15181d; --muted:#5f6774; --line:#dfe2e8;
+  --accent:#e4572e; --accent-ink:#c2421c; --accent-soft:#fbe3db; --blue:#2f6fd6; --blue-soft:#e3ecfb;
+  --ok:#1b8a4b; --ok-soft:#e2f4ea; --warn:#a97200; --warn-soft:#fff2d4; --ko:#c63b3b; --ko-soft:#fde6e6;
+  --code-bg:#1b1f27; --code-ink:#e6e8ec; --code-muted:#8d95a3;
+  --f-display:"Barlow Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Public Sans",-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1115; --panel:#171a20; --panel-2:#1e222a; --ink:#e8eaed; --muted:#959dab; --line:#2a2f38;
+  --accent:#ff6a3d; --accent-ink:#ff8a63; --accent-soft:#3a2219; --blue:#6aa8ff; --blue-soft:#1a2740;
+  --ok:#6fdc9c; --ok-soft:#173023; --warn:#f0c35a; --warn-soft:#33290f; --ko:#ff8f8f; --ko-soft:#3a1d1d;
+  --code-bg:#0b0d11; --code-ink:#e6e8ec; --code-muted:#8d95a3; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0f1115; --panel:#171a20; --panel-2:#1e222a; --ink:#e8eaed; --muted:#959dab; --line:#2a2f38;
+  --accent:#ff6a3d; --accent-ink:#ff8a63; --accent-soft:#3a2219; --blue:#6aa8ff; --blue-soft:#1a2740;
+  --ok:#6fdc9c; --ok-soft:#173023; --warn:#f0c35a; --warn-soft:#33290f; --ko:#ff8f8f; --ko-soft:#3a1d1d;
+  --code-bg:#0b0d11; --code-ink:#e6e8ec; --code-muted:#8d95a3; color-scheme:dark }
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-body);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+a{color:var(--accent-ink)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;letter-spacing:.01em;text-wrap:balance;line-height:1.05;margin:0}
+h2{font-size:clamp(30px,4.2vw,44px);text-transform:uppercase}
+h3{font-size:26px;text-transform:uppercase}
+p{margin:0}
+code,kbd{font-family:var(--f-mono);font-size:.88em}
+p code,li code,td code{background:var(--panel-2);padding:1px 6px;border-radius:5px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.eyebrow{font:600 12px/1 var(--f-body);text-transform:uppercase;letter-spacing:.12em;color:var(--accent-ink)}
+
+.page{max-width:1220px;margin:0 auto;padding-block:28px 80px}
+
+/* ---------- En-tête ---------- */
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:26px}
+.marque{font:700 22px/1 var(--f-display);letter-spacing:.06em}
+.marque b{color:var(--accent)}
+.version{font:600 11px var(--f-mono);color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:3px 9px}
+.top .esp{flex:1}
+.top a.lien{font-size:14px;color:var(--muted);text-decoration:none}
+.top a.lien:hover{color:var(--ink)}
+
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px;align-items:center;margin-bottom:64px}
+@media (max-width:960px){.hero{grid-template-columns:1fr;gap:24px}}
+.hero h1{font-size:clamp(46px,7vw,88px);text-transform:uppercase;line-height:1}
+.hero>*,.corps>*,.etape>div,.ecran-bloc>*,.regle,.moment{min-width:0}
+.hero h1 span{display:block;color:var(--accent)}
+.hero .intro{font-size:18px;margin-top:18px;max-width:34em}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.badge{font:600 12px var(--f-body);border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:5px 11px;color:var(--muted)}
+.ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-flex;align-items:center;gap:8px;font:600 15px var(--f-body);text-decoration:none;border-radius:10px;padding:11px 16px;border:1px solid var(--line);color:var(--ink);background:var(--panel);cursor:pointer}
+.btn.plein{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:hover{border-color:var(--accent)}
+
+/* ---------- Bande-annonce ---------- */
+.film{background:#12151b;border-radius:16px;overflow:hidden;box-shadow:0 18px 40px -22px rgba(10,12,18,.55)}
+.film canvas{display:block;width:100%;aspect-ratio:16/9;max-width:100%}
+.film-bas{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;background:#181c23;border-top:1px solid #262b34}
+.film-bas button{font:600 12.5px var(--f-body);background:#232833;color:#e8eaed;border:1px solid #2f3540;border-radius:8px;padding:6px 10px;cursor:pointer}
+.film-bas button[aria-pressed="true"]{background:#e4572e;border-color:#e4572e;color:#fff}
+.puces{display:flex;gap:5px;flex-wrap:wrap}
+.puces button{padding:5px 8px;font-size:11.5px}
+.legende{flex-basis:100%;color:#c9ced6;font-size:14px;min-height:44px;line-height:1.45}
+.legende b{color:#fff;font-family:var(--f-display);font-size:17px;letter-spacing:.03em;text-transform:uppercase;margin-right:6px}
+
+/* ---------- Grille principale ---------- */
+.corps{display:grid;grid-template-columns:200px minmax(0,1fr);gap:44px}
+@media (max-width:960px){.corps{grid-template-columns:1fr}.sommaire{display:none}}
+.sommaire{position:sticky;top:calc(env(safe-area-inset-top, 0px) + 20px);align-self:start;font-size:14px}
+.sommaire ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px}
+.sommaire a{display:block;color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line)}
+.sommaire a:hover{color:var(--ink);border-left-color:var(--accent)}
+section.bloc{padding-block:10px 56px;border-top:1px solid var(--line);scroll-margin-top:16px}
+section.bloc>header{display:grid;gap:10px;padding-top:28px;margin-bottom:26px;max-width:46em}
+section.bloc>header p{font-size:17px;color:var(--muted)}
+
+/* ---------- Trajet (schéma) ---------- */
+.trajet{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;align-items:stretch}
+@media (max-width:820px){.trajet{grid-template-columns:1fr}}
+.etape-t{position:relative;padding:16px 18px 16px 16px;background:var(--panel);border:1px solid var(--line)}
+.etape-t:first-child{border-radius:12px 0 0 12px}.etape-t:last-child{border-radius:0 12px 12px 0}
+.etape-t+.etape-t{border-left:0}
+@media (max-width:820px){.etape-t:first-child{border-radius:12px 12px 0 0}.etape-t:last-child{border-radius:0 0 12px 12px}.etape-t+.etape-t{border-left:1px solid var(--line);border-top:0}}
+.etape-t .ico{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-ink);margin-bottom:10px}
+.etape-t h4{font:700 19px/1.1 var(--f-display);text-transform:uppercase;margin:0 0 6px}
+.etape-t p{font-size:14px;color:var(--muted)}
+.etape-t:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;width:16px;height:16px;background:var(--panel);border-top:1px solid var(--line);border-right:1px solid var(--line);transform:translateY(-50%) rotate(45deg);z-index:1}
+@media (max-width:820px){.etape-t:not(:last-child)::after{right:auto;left:26px;top:auto;bottom:-9px;transform:rotate(135deg)}}
+.trajet-note{margin-top:14px;font-size:14px;color:var(--muted);max-width:52em}
+
+/* ---------- Démarrage ---------- */
+.etapes{counter-reset:e;display:grid;gap:14px;max-width:880px}
+.etape{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.etape::before{counter-increment:e;content:counter(e);font:700 34px/1 var(--f-display);color:var(--accent);text-align:center;padding-top:2px}
+.etape h4{font:700 20px/1.15 var(--f-display);text-transform:uppercase;margin:0 0 6px}
+.etape p{font-size:15px}
+.etape .duree{font:600 12px var(--f-mono);color:var(--muted);margin-left:8px;text-transform:none;letter-spacing:0}
+pre.cmd{position:relative;margin:10px 0 0;background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:12px 14px;font:13px/1.65 var(--f-mono);overflow-x:auto}
+pre.cmd .c{color:var(--code-muted)}
+pre.cmd button{position:absolute;top:8px;right:8px;font:600 11px var(--f-body);background:#2b313c;color:#e6e8ec;border:0;border-radius:6px;padding:4px 8px;cursor:pointer}
+
+/* ---------- Écrans ---------- */
+.ecran-bloc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:30px;align-items:start;padding-block:26px;border-top:1px dashed var(--line)}
+.ecran-bloc:first-of-type{border-top:0;padding-top:0}
+@media (max-width:1060px){.ecran-bloc{grid-template-columns:1fr}}
+.ecran-bloc h3 .onglet{display:inline-block;font:600 12px var(--f-mono);text-transform:none;letter-spacing:0;color:var(--muted);vertical-align:middle;margin-left:8px;border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+.ecran-bloc .txt{display:grid;gap:12px;min-width:0}
+.ecran-bloc ul{margin:0;padding-left:18px;display:grid;gap:5px;font-size:15px}
+.astuce{font-size:14px;background:var(--blue-soft);color:var(--ink);border-radius:10px;padding:10px 12px}
+.astuce b{color:var(--blue)}
+
+.ecran{background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;font:12px/1.45 var(--f-body);color:var(--ink);box-shadow:0 14px 34px -26px rgba(10,12,18,.5);min-width:0}
+.ecran .chrome{display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--panel-2);border-bottom:1px solid var(--line)}
+.ecran .chrome i{width:9px;height:9px;border-radius:50%;background:var(--line);display:block}
+.ecran .chrome .url{margin-left:8px;font:11px var(--f-mono);color:var(--muted);background:var(--panel);border-radius:6px;padding:2px 10px;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ecran .chrome .ex{font:600 10px var(--f-body);color:var(--warn);background:var(--warn-soft);border-radius:99px;padding:2px 7px}
+.ecran .in{padding:12px;display:grid;gap:10px}
+.m-nav{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.m-nav .lg{font:700 13px var(--f-display);letter-spacing:.05em;margin-right:6px}.m-nav .lg b{color:var(--accent)}
+.m-nav span{font-size:11px;color:var(--muted);padding:2px 7px;border-radius:6px}
+.m-nav span.on{background:var(--panel);border:1px solid var(--line);color:var(--ink)}
+.m-g{display:grid;gap:8px}
+.m-c{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-width:0}
+.m-h{font:600 9.5px var(--f-body);text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:6px}
+.m-big{font:600 22px/1 var(--f-mono)}.m-big small{font-size:11px;color:var(--muted)}
+.m-prog{height:6px;border-radius:9px;background:var(--panel-2);margin-top:8px;overflow:hidden}.m-prog i{display:block;height:100%;background:var(--accent)}
+.m-tag{display:inline-block;font-size:9.5px;padding:1px 7px;border-radius:99px;background:var(--panel-2);color:var(--muted);white-space:nowrap}
+.m-tag.a{background:var(--accent-soft);color:var(--accent-ink)}.m-tag.ok{background:var(--ok-soft);color:var(--ok)}.m-tag.w{background:var(--warn-soft);color:var(--warn)}.m-tag.b{background:var(--blue-soft);color:var(--blue)}.m-tag.k{background:var(--ko-soft);color:var(--ko)}
+.m-row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
+.m-row:last-child{border-bottom:0}
+.m-btn{font:600 10.5px var(--f-body);background:var(--accent);color:#fff;border-radius:7px;padding:4px 9px;white-space:nowrap}
+.m-btn.l{background:var(--accent-soft);color:var(--accent-ink)}
+.m-tbl{width:100%;border-collapse:collapse;font-size:11px}
+.m-tbl th{font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:left;padding:4px;border-bottom:1px solid var(--line);font-weight:600}
+.m-tbl td{padding:4px;border-bottom:1px solid var(--line)}.m-tbl td.n,.m-tbl th.n{text-align:right;font-family:var(--f-mono)}
+.m-feu{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start}
+.m-feu .rond{width:34px;height:34px;border-radius:50%}
+.m-li{font:10.5px/1.6 var(--f-mono);color:var(--muted)}
+.m-li b{color:var(--ink);font-weight:600}
+.m-scroll{overflow-x:auto}
+.semaine-m{display:grid;grid-template-columns:repeat(7,minmax(64px,1fr));gap:5px;min-width:470px}
+.jour-m{background:var(--panel-2);border-radius:7px;padding:6px;min-height:74px;font-size:10px}
+.jour-m .d{display:flex;justify-content:space-between;color:var(--muted);font-size:9.5px}
+.jour-m .t{font-weight:600;margin-top:3px;line-height:1.25}
+.jour-m.repos{opacity:.5}
+.jour-m.c{background:var(--accent-soft)}
+svg.m-svg{display:block;width:100%;height:auto}
+svg.m-svg text{font:9px var(--f-body);fill:var(--muted)}
+
+/* ---------- Règles ---------- */
+.regles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.regle{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:8px;align-content:start}
+.regle h4{font:700 19px/1.1 var(--f-display);text-transform:uppercase;margin:0}
+.regle p{font-size:14.5px}
+.regle .ex{font:13px/1.5 var(--f-mono);background:var(--panel-2);border-radius:8px;padding:8px 10px}
+.feux{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ---------- Tables de référence ---------- */
+.ref-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table.ref{width:100%;border-collapse:collapse;font-size:14.5px;min-width:620px}
+table.ref th{text-align:left;font:600 11px var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:11px 14px;border-bottom:1px solid var(--line)}
+table.ref td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+table.ref tr:last-child td{border-bottom:0}
+table.ref td:first-child{white-space:nowrap}
+table.ref td code{background:none;padding:0;color:var(--accent-ink);font-weight:600}
+
+/* ---------- Routine ---------- */
+.routine{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.moment{border-left:3px solid var(--accent);background:var(--panel);border-radius:0 12px 12px 0;padding:14px 16px;display:grid;gap:6px;align-content:start}
+.moment .q{font:700 13px var(--f-mono);color:var(--accent-ink)}
+.moment h4{font:700 19px/1.1 var(--f-display);text-transform:uppercase;margin:0}
+.moment p{font-size:14.5px;color:var(--muted)}
+
+/* ---------- FAQ ---------- */
+.faq{display:grid;gap:8px;max-width:900px}
+.faq details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 16px}
+.faq summary{cursor:pointer;font-weight:600;padding:13px 0;list-style:none;display:flex;gap:10px;align-items:baseline}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:"+";font:700 18px var(--f-mono);color:var(--accent);width:14px;flex:none}
+.faq details[open] summary::before{content:"–"}
+.faq details>div{padding:0 0 14px 24px;font-size:15px;display:grid;gap:8px}
+
+/* ---------- Lexique ---------- */
+.lexique{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 24px;margin:0}
+.lexique div{padding:10px 0;border-bottom:1px solid var(--line)}
+.lexique dt{font:700 18px/1.2 var(--f-display);text-transform:uppercase;letter-spacing:.03em}
+.lexique dd{margin:3px 0 0;font-size:14.5px;color:var(--muted)}
+
+footer.pied{margin-top:30px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+</style>
+
+<div class="page">
+  <div class="top">
+    <span class="marque">COCKPIT <b>RUNNING</b></span>
+    <span class="version">guide · v0.20</span>
+    <span class="esp"></span>
+    <a class="lien" href="#installation">Installation</a>
+    <a class="lien" href="#ecrans">Les écrans</a>
+    <a class="lien" href="#faq">Dépannage</a>
+  </div>
+
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Guide d'utilisation</div>
+      <h1 style="margin-top:12px">Ton coach,<span>sur ton ordinateur.</span></h1>
+      <p class="intro">Cockpit Running réunit tes sorties Garmin et Strava dans une base locale, te montre chaque seconde de chaque séance, construit tes plans par objectif et envoie les séances sur ta montre quand tu le décides.</p>
+      <div class="badges">
+        <span class="badge">Données sur ton ordinateur</span><span class="badge">Garmin Connect</span><span class="badge">Archive Strava</span><span class="badge">Balance Withings</span><span class="badge">Sauvegarde quotidienne</span><span class="badge">Allures en %VMA</span><span class="badge">Sans abonnement</span>
+      </div>
+      <div class="ctas">
+        <a class="btn plein" href="#installation">Installation en 8 étapes</a>
+        <a class="btn" href="#ecrans">Voir les écrans</a>
+      </div>
+    </div>
+
+    <figure class="film" style="margin:0" aria-label="Bande-annonce animée de Cockpit Running">
+      <canvas id="film" width="960" height="540"></canvas>
+      <div class="film-bas">
+        <button id="lecture" type="button" aria-pressed="false">▶ Lecture</button>
+        <div class="puces" id="puces" role="group" aria-label="Scènes"></div>
+        <button id="voix" type="button" aria-pressed="false" title="Lit la légende de chaque scène à voix haute">🔈 Narration</button>
+        <p class="legende" id="legende" aria-live="polite"></p>
+      </div>
+    </figure>
+  </div>
+
+  <div class="corps">
+    <nav class="sommaire" aria-label="Sommaire">
+      <div class="eyebrow">Sommaire</div>
+      <ol>
+        <li><a href="#principe">Le principe</a></li>
+        <li><a href="#ecrans">Les écrans</a></li>
+        <li><a href="#routine">Au quotidien</a></li>
+        <li><a href="#regles">Les règles du jeu</a></li>
+        <li><a href="#installation">Installation</a></li>
+        <li><a href="#commandes">Commandes</a></li>
+        <li><a href="#faq">Dépannage</a></li>
+        <li><a href="#lexique">Lexique</a></li>
+      </ol>
+    </nav>
+
+    <main>
+      <!-- ============ PRINCIPE ============ -->
+      <section class="bloc" id="principe">
+        <header>
+          <div class="eyebrow">Le principe</div>
+          <h2>De la montre à la montre</h2>
+          <p>Tes données font une boucle. Elles partent de la montre, sont rangées et analysées sur ton ordinateur, et reviennent sur la montre sous forme de séances, uniquement quand tu as cliqué.</p>
+        </header>
+        <div class="trajet">
+          <div class="etape-t">
+            <div class="ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="5" width="12" height="14" rx="4"/><path d="M9 2h6M9 22h6M12 9v3l2 1"/></svg></div>
+            <h4>Montre</h4>
+            <p>Tu cours avec ta Garmin, comme d'habitude.</p>
+          </div>
+          <div class="etape-t">
+            <div class="ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 0 1 14-5l2-2v6h-6l2-2a5 5 0 1 0 1 6"/></svg></div>
+            <h4>Synchro</h4>
+            <p>D'un clic sur ⟳, ou chaque matin à 9h (tâche macOS) : Garmin, puis Strava, ta balance Withings, contrôle des doublons et sauvegarde.</p>
+          </div>
+          <div class="etape-t">
+            <div class="ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></div>
+            <h4>Base locale</h4>
+            <p>Un fichier SQLite sur ton ordinateur, Garmin et Strava dédoublonnés.</p>
+          </div>
+          <div class="etape-t">
+            <div class="ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M6 16v-5M11 16V6M16 16v-8M21 16v-3"/></svg></div>
+            <h4>Cockpit</h4>
+            <p>Analyses, forme du jour, plans, dans ton navigateur.</p>
+          </div>
+          <div class="etape-t">
+            <div class="ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h12M13 6l6 6-6 6"/></svg></div>
+            <h4>Injection</h4>
+            <p>Tu cliques, la séance part dans Garmin puis sur la montre.</p>
+          </div>
+        </div>
+        <p class="trajet-note">Ta base reste sur ton ordinateur. Seules sortent les séances que tu envoies à Garmin et ce que Claude lit pour répondre au coach. Pas de serveur cloud, pas de compte à créer. L'interface s'ouvre sur <code>http://localhost:8000</code>, joignable par ton ordinateur seul.</p>
+      </section>
+
+      <!-- ============ ÉCRANS ============ -->
+      <section class="bloc" id="ecrans">
+        <header>
+          <div class="eyebrow">Les écrans</div>
+          <h2>Ce que tu vois, ce que tu en fais</h2>
+          <p>Les écrans ci-dessous sont reconstitués avec des données d'exemple. Les tiens affichent ton historique.</p>
+        </header>
+
+        <!-- Accueil -->
+        <div class="ecran-bloc">
+          <div class="txt">
+            <h3>Accueil <span class="onglet">/</span></h3>
+            <p>L'état du jour d'un coup d'œil : coach, forme du matin, semaine en cours, puis plan actif.</p>
+            <ul>
+              <li><b>Ton coach</b> : le débrief de ta dernière course et la discussion.</li>
+              <li><b>Forme du jour</b> : une barre par signal, un score, un feu (vert, orange, rouge). Si tu t'es pesé avant 10h, le poids du matin compte aussi. Sous chaque signal, une courbe sur 10 nuits : bande grise = ta zone récente, pointillé vert = ta base saine (centile 75 sur 90 nuits), tracé vert, orange ou rouge selon la distance à ta zone.</li>
+              <li><b>Semaine en cours</b> : tes km face à ta cible, puis les prochaines séances. Clique une séance pour la voir en détail ; l'icône calendrier orange la replanifie.</li>
+              <li><b>Plan actif</b> : tout en bas, semaine par semaine. Le bouton « Semaine en cours S# ↓ » y descend directement.</li>
+              <li><b>⟳ Synchroniser</b> récupère ta dernière sortie tout de suite ; le voyant donne l'heure de la dernière synchro.</li>
+            </ul>
+          </div>
+          <div class="ecran" aria-label="Exemple d'écran d'accueil">
+            <div class="chrome"><i></i><i></i><i></i><span class="url">localhost:8000</span><span class="ex">exemple</span></div>
+            <div class="in">
+              <div class="m-nav"><span class="lg">COCKPIT <b>RUNNING</b></span><span class="on">Accueil</span><span>Constructeur de plan</span><span>Data Analytique</span><span>Hall of Fame</span><span>Santé · Nutrition</span><span style="margin-left:auto" class="m-tag ok">● Dernière synchro · aujourd'hui 09:02</span></div>
+              <div class="m-c" style="border-color:var(--accent)"><div class="m-h">Ton coach</div>
+                <div class="m-bulle"><span class="m-tag a">Débrief · Seuil 3×2 km · 12/11</span><div style="margin-top:4px">Fractions régulières, FC stable : séance réussie. On garde la VMA de mercredi.</div></div>
+                <div class="m-saisie">Ton ressenti, une question…</div>
+              </div>
+              <div class="m-g" style="grid-template-columns:minmax(0,3fr) minmax(0,2fr)">
+                <div class="m-c"><div class="m-h">Forme du jour</div>
+                  <div class="m-feu"><div class="rond" style="background:#d9a400"></div><div><b>Feu orange : fatigue présente</b><div class="muted" style="font-size:10.5px">Séance dure possible, à la borne basse de la fourchette.</div>
+                    <div class="m-jg"><span>FC repos</span><i style="--v:62%"></i><b>+1</b></div><div class="m-jg"><span>VFC</span><i style="--v:30%"></i><b>+1</b></div><div class="m-jg"><span>Sommeil</span><i style="--v:70%;--c:#1f9d55"></i><b class="z">0</b></div></div></div>
+                </div>
+                <div class="m-c"><div class="m-h">Semaines en cours et à venir</div><div class="m-big">38,4 <small>/ 55 km</small></div><div class="muted" style="font-size:10.5px;margin-top:4px">4 sorties · 3,4 h · jour 5/7</div><div class="m-prog"><i style="width:70%"></i></div>
+                  <div class="muted" style="font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;margin-top:10px">Prochaines séances</div>
+                  <div class="m-row"><span>Mar · 50' EF</span><span class="m-tag ok">réalisée</span></div>
+                  <div class="m-row"><span>Mer · VMA 10×400 m</span><span class="m-tag a">dans Garmin</span></div>
+                  <div class="m-row"><span>Sam · 3×2 km à 84 %</span><span class="m-tag">prévue</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coach -->
+        <div class="ecran-bloc">
+          <div class="txt">
+            <h3>Ton coach <span class="onglet">Accueil</span></h3>
+            <p>Il débriefe chaque course dès qu'elle arrive de Garmin, et tu lui écris comme à un coach humain.</p>
+            <ul>
+              <li><b>Débrief</b> : verdict, lecture des chiffres, conséquence pour les jours suivants. Il connaît ton dossier athlète, ton plan, ta forme et vos échanges.</li>
+              <li><b>Écris-lui</b> un ressenti ou une question, ou touche un raccourci. Pour des chiffres (« mes 3 meilleurs marathons »), il interroge ta base en lecture seule.</li>
+              <li><b>Bilan de la semaine</b> : tout seul, le dimanche à partir de 14h.</li>
+              <li><b>Il juge sur la cible</b> : chaque répétition est comparée à l'allure demandée par la séance, pas à ton commentaire.</li>
+              <li><b>Il propose, tu décides</b> : alléger ou décaler une séance est une proposition. « Valider et replanifier » déplace la séance en un clic ; pour changer son contenu, tu l'appliques toi-même. Il ne touche jamais au plan ni à la montre.</li>
+            </ul>
+            <p class="astuce"><b>Cardio.</b> Si tu portes un brassard ou une ceinture, Garmin le déclare : le détail de la sortie affiche « FC : brassard » ou « FC : poignet », et le coach en tient compte.</p>
+            <p class="astuce"><b>Astuce.</b> Réponds aux deux questions de fin de séance de ta Garmin (effort 1 à 10, forme 1 à 5) : le coach compare ton ressenti aux chiffres.</p>
+          </div>
+          <div class="ecran" aria-label="Exemple d'échange avec le coach">
+            <div class="chrome"><i></i><i></i><i></i><span class="url">localhost:8000</span><span class="ex">exemple</span></div>
+            <div class="in">
+              <div class="m-c" style="border-color:var(--accent)">
+                <div class="m-h">Ton coach</div>
+                <div class="m-bulle"><div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px"><span class="m-tag a">Débrief · Seuil 3×2 km · 12/11 →</span><span class="m-tag">effort 7/10 · forme 4/5</span></div>
+                  <b>Séance réussie, et ton ressenti le confirme.</b> Tes 3 fractions sortent à 4'46, 4'45 et 4'44 pour une cible à 4'39-4'46, et la FC plafonne à 172 : tu es resté sous le seuil, là où l'on construit sans casser.
+                  <div class="m-prop"><b>Proposition : passer la VMA de mercredi à 2×(6×30/30)</b><span class="muted">Ton sommeil est court depuis 3 nuits : on garde le stimulus, on réduit le volume.</span><div style="display:flex;gap:5px;margin-top:6px"><span class="m-btn">Je valide</span><span class="m-btn l">Je refuse</span></div></div>
+                </div>
+                <div class="m-bulle moi">Jambes un peu lourdes sur la dernière, mais bonnes sensations.</div>
+                <div class="m-saisie">Ton ressenti, une question, un doute…</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Détail -->
+        <div class="ecran-bloc">
+          <div class="txt">
+            <h3>Détail d'une sortie <span class="onglet">/sortie.html</span></h3>
+            <p>Tout ce que la montre a enregistré : courbes d'allure, FC et altitude, zones, splits, laps, météo.</p>
+            <ul>
+              <li><b>Structure</b> d'une séance programmée, avec la régularité de chaque répétition.</li>
+              <li><b>Vent km par km</b> : face, dos ou côté, avec allure et FC.</li>
+              <li><b>Débrief</b> au-delà de 15 km : 1re et 2e moitié, dérive.</li>
+              <li>Le type (EF, seuil, VMA…) est détecté tout seul ; survole l'étiquette pour voir pourquoi.</li>
+            </ul>
+            <p class="astuce"><b>Astuce.</b> Face au vent, regarde la FC plutôt que l'allure.</p>
+          </div>
+          <div class="ecran" aria-label="Exemple d'écran de détail de sortie">
+            <div class="chrome"><i></i><i></i><i></i><span class="url">localhost:8000/sortie.html?id=garmin:…</span><span class="ex">exemple</span></div>
+            <div class="in">
+              <div><b style="font-size:14px">Seuil · 8 × 1 km</b> <span class="m-tag a">Seuil</span> <span class="m-tag">Séance structurée</span></div>
+              <div class="m-c" style="background:var(--accent-soft);border-color:transparent"><span class="mono" style="color:var(--accent-ink);font-weight:600">Chauffe 25' · 8 × 1 km (4'48/km) r 1'30 · RAC 15'</span></div>
+              <div class="m-c"><div class="m-h">Allure, FC et altitude</div>
+                <svg class="m-svg" viewBox="0 0 300 90" role="img" aria-label="Courbes d'allure et de fréquence cardiaque">
+                  <path d="M0 90 L0 70 C40 66 80 72 120 64 S200 70 240 62 S280 68 300 66 L300 90Z" fill="var(--line)" opacity=".8"/>
+                  <polyline fill="none" stroke="var(--accent)" stroke-width="1.8" points="0,55 30,54 50,55 58,22 72,22 76,58 84,58 90,21 104,21 108,58 116,58 122,20 136,21 140,58 148,58 154,21 168,20 172,58 180,58 186,20 200,20 204,58 212,58 218,19 232,20 236,58 244,58 250,19 264,19 268,56 300,55"/>
+                  <polyline fill="none" stroke="var(--blue)" stroke-width="1.3" points="0,70 50,62 58,52 72,40 80,48 90,40 104,36 112,46 122,36 136,33 144,44 154,33 168,31 176,42 186,31 200,29 208,40 218,29 232,28 240,39 250,27 264,26 280,40 300,46"/>
+                </svg>
+              </div>
+              <div class="m-c m-scroll"><div class="m-h">Splits au km</div>
+                <table class="m-tbl"><thead><tr><th>Km</th><th class="n">Temps</th><th class="n">FC</th><th class="n">Vent</th></tr></thead>
+                  <tbody><tr><td>6</td><td class="n">4'47</td><td class="n">168</td><td class="n"><span class="m-tag a">face +19</span></td></tr>
+                  <tr><td>7</td><td class="n">4'51</td><td class="n">171</td><td class="n"><span class="m-tag">côté</span></td></tr>
+                  <tr><td>8</td><td class="n">4'45</td><td class="n">170</td><td class="n"><span class="m-tag ok">dos -22</span></td></tr></tbody></table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Plans -->
+        <div class="ecran-bloc">
+          <div class="txt">
+            <h3>Plan actif <span class="onglet">Accueil, en bas</span></h3>
+            <p>En bas de l'Accueil : ton plan en cours, du lundi au dimanche, avec le but de chaque séance. Pour en créer un, va dans Constructeur de plan.</p>
+            <ul>
+              <li><b>Bandeau</b> : tes plans à venir, en cours et terminés.</li>
+              <li><b>Injecter la semaine suivante</b> : aperçu, garde-fous, puis une confirmation.</li>
+              <li><b>Replanifier</b> : l'icône calendrier orange déplace la séance (et son entrée Garmin). Un jour déjà occupé donne un simple avertissement (pratique pour inverser deux jours).</li>
+              <li>Séance courue : ✓ avec distance et allure. Chaque semaine compare km courus et km prévus (vert à 90 %, orange à 70 %).</li>
+              <li><b>Archiver ce plan</b> une fois la course passée ; « Sortir de l'archive » le ramène.</li>
+            </ul>
+            <p class="astuce"><b>À savoir.</b> Une séance déjà envoyée n'est jamais réécrite si le plan change.</p>
+          </div>
+          <div class="ecran" aria-label="Exemple d'écran de plan">
+            <div class="chrome"><i></i><i></i><i></i><span class="url">localhost:8000</span><span class="ex">exemple</span></div>
+            <div class="in">
+              <div class="m-g" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+                <div class="m-c" style="border-color:var(--accent)"><b>10 km · sous 50'</b><div class="muted" style="font-size:10px">10 km · 12/04/2026</div><span class="m-tag b">à venir · 0/27</span></div>
+                <div class="m-c"><b>Semi · 1h50</b><div class="muted" style="font-size:10px">Semi · 15/03/2026</div><span class="m-tag ok">terminé · 1h50'10</span></div>
+              </div>
+              <div class="m-c">
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><b>S2 · Développement</b><span class="m-tag">~57 km</span><span class="m-btn" style="margin-left:auto">Injecter la semaine suivante</span></div>
+                <div class="m-scroll"><div class="semaine-m">
+                  <div class="jour-m repos"><div class="d"><span>Lun</span></div><div class="t">Repos</div></div>
+                  <div class="jour-m"><div class="d"><span>Mar</span><span class="m-tag b">prévue</span></div><div class="t">50' EF</div></div>
+                  <div class="jour-m"><div class="d"><span>Mer</span><span class="m-tag b">prévue</span></div><div class="t">VMA 10×400 m</div><span class="m-tag w" style="margin-top:4px">⚠ forme</span></div>
+                  <div class="jour-m"><div class="d"><span>Jeu</span></div><div class="t">50' EF</div></div>
+                  <div class="jour-m repos"><div class="d"><span>Ven</span></div><div class="t">Repos</div></div>
+                  <div class="jour-m"><div class="d"><span>Sam</span></div><div class="t">5×1 km à 85 %</div></div>
+                  <div class="jour-m"><div class="d"><span>Dim</span></div><div class="t">SL 1h20</div></div>
+                </div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Détail d'une séance -->
+        <div class="ecran-bloc">
+          <div class="txt">
+            <h3>Détail d'une séance <span class="onglet">Accueil</span></h3>
+            <p>Clique une séance prévue : une fenêtre la décrit en trois temps (échauffement, corps, retour au calme) avec les allures cibles.</p>
+            <ul>
+              <li><b>Cartes compactes</b> : <code>2 × 8 × 30/30 à 3'58-4'02/km</code> veut dire 2 blocs de 8 répétitions, 30 s d'effort, 30 s de récup.</li>
+              <li><b>Réalisé</b> : si tu as couru ce jour-là, distance, allure et durée s'affichent avec le lien vers la sortie. Étiquettes : prévue, dans Garmin, réalisée.</li>
+            </ul>
+            <p class="astuce"><b>À savoir.</b> Une séance réalisée ne se replanifie plus.</p>
+          </div>
+          <div class="ecran" aria-label="Exemple de fenêtre de détail d'une séance">
+            <div class="chrome"><i></i><i></i><i></i><span class="url">localhost:8000/plans.html</span><span class="ex">exemple</span></div>
+            <div class="in">
+              <div><b style="font-size:14px">S2 · VMA 10×400 m r1'15</b> <span class="m-tag a">VMA</span> <span class="m-tag ok">réalisée</span></div>
+              <div class="m-c" style="background:var(--ok-soft);border-color:transparent"><div class="m-h" style="color:var(--ok)">Réalisé</div>
+                <div style="display:flex;gap:20px;flex-wrap:wrap">
+                  <div><div class="m-big" style="font-size:18px">8,2 <small>km</small></div><div class="muted" style="font-size:10px">Distance</div></div>
+                  <div><div class="m-big" style="font-size:18px">4'43 <small>/km</small></div><div class="muted" style="font-size:10px">Allure moyenne</div></div>
+                  <div><div class="m-big" style="font-size:18px">38'40</div><div class="muted" style="font-size:10px">Durée totale</div></div>
+                </div>
+                <div style="margin-top:6px"><span class="m-tag ok">Voir la sortie →</span></div>
+              </div>
+              <div class="m-c" style="border-left:3px solid var(--blue)"><div class="m-h">Échauffement</div><span class="mono">20' · 5'30-5'45 /km</span></div>
+              <div class="m-c" style="border-left:3px solid var(--accent)"><div class="m-h">Corps de séance</div><span class="mono">10 × 400 m à 4'02-4'07 /km (98 % VMA), récup 1'15</span></div>
+              <div class="m-c" style="border-left:3px solid var(--ok)"><div class="m-h">Retour au calme</div><span class="mono">10'</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Constructeur de plan -->
+        <div class="ecran-bloc">
+          <div class="txt">
+            <h3>Constructeur de plan <span class="onglet">/plans.html</span></h3>
+            <p>Tu réponds à quelques questions, le cockpit calcule un plan complet, sans IA. Toute distance, tout niveau, 2 à 7 séances par semaine.</p>
+            <ul>
+              <li><b>Les questions</b> : course et date, durée, niveau, volume actuel (pré-rempli), VMA ou chrono récent, chrono visé, jours d'entraînement et jour de la sortie longue.</li>
+              <li><b>Rétro-planning</b> : le plan se construit à rebours depuis la course. Trop de semaines demandées : le cockpit te prévient et raccourcit.</li>
+              <li><b>Contenu</b> : base d'endurance, phase spécifique, affûtage. Volume +10 % par semaine au plus, semaine allégée toutes les 4, jamais deux jours durs d'affilée.</li>
+              <li><b>Aperçu et alertes</b> : « Prévisualiser le plan » montre les chiffres clés, les alertes (préparation courte, objectif ambitieux, VMA estimée) et chaque semaine. Rien n'est écrit avant « Créer ce plan ».</li>
+            </ul>
+            <p class="astuce"><b>À savoir.</b> Les séances arrivent « prévues » et ne partent dans Garmin que quand tu les envoies. Le plan est une trame qui ignore ta forme du jour : ajuste avec Replanifier. Sans VMA, elle est estimée : fais un test dès que possible.</p>
+          </div>
+          <div class="ecran" aria-label="Exemple d'écran du constructeur de plan">
+            <div class="chrome"><i></i><i></i><i></i><span class="url">localhost:8000/plans.html</span><span class="ex">exemple</span></div>
+            <div class="in">
+              <div class="m-c"><div class="m-h">Constructeur de plan</div>
+                <div class="m-row"><span>Course</span><span class="mono">Semi · 28/02/2027</span></div>
+                <div class="m-row"><span>Niveau</span><span class="mono">Intermédiaire</span></div>
+                <div class="m-row"><span>Volume actuel</span><span class="mono">35 km/sem</span></div>
+                <div class="m-row"><span>Séances / VMA</span><span class="mono">4 · 15,0 km/h</span></div>
+              </div>
+              <div class="m-c"><div class="m-h">Aperçu</div>
+                <div class="m-row"><span>13 semaines · pic 58 km</span><span class="m-tag ok">1h51'30</span></div>
+                <div class="m-row"><span>S4 · Base · récupération</span><span class="m-tag">~30 km</span></div>
+                <div class="m-row"><span>S11 · Spécifique</span><span class="m-tag">~58 km</span></div>
+                <div class="m-row" style="border:0"><span class="m-tag w">Ambitieux ? vérifie ta VMA</span><span class="m-btn">Créer ce plan</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Créateur de séance type -->
+        <div class="ecran-bloc">
+          <div class="txt">
+            <h3>Créateur de séance type <span class="onglet">Constructeur de plan</span></h3>
+            <p>Pour une séance hors plan : repars d'une séance déjà courue, ou crée-en une de zéro. Tes séances structurées sont regroupées en modèles.</p>
+            <ul>
+              <li><b>Programmer</b> un modèle : date, VMA de référence, %VMA de chaque bloc, aperçu Garmin en direct.</li>
+              <li><b>+ Créer de zéro</b> : un formulaire par blocs.</li>
+              <li><b>Planifier</b> : la séance est créée dans Garmin à la date choisie, après garde-fous et double confirmation.</li>
+            </ul>
+          </div>
+          <div class="ecran" aria-label="Exemple d'écran de programmation">
+            <div class="chrome"><i></i><i></i><i></i><span class="url">localhost:8000/programmer.html</span><span class="ex">exemple</span></div>
+            <div class="in">
+              <div class="m-g" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+                <div class="m-c"><div class="m-h">Réglages</div>
+                  <div class="m-row"><span>Date</span><span class="mono">mer. 12/11</span></div>
+                  <div class="m-row"><span>VMA de référence</span><span class="mono">16,0 km/h</span></div>
+                  <div class="m-row"><span>5 × 1 km · r 2'</span><span class="mono">85 % VMA</span></div>
+                  <div class="m-row"><span>Fourchette</span><span class="mono">± 1 %</span></div>
+                </div>
+                <div class="m-c"><div class="m-h">Aperçu Garmin</div>
+                  <div class="m-li">Échauffement · 20' <b>5'30–5'45</b></div>
+                  <div class="m-li" style="color:var(--accent-ink);font-weight:600">Répéter 5 ×</div>
+                  <div class="m-li">&nbsp;&nbsp;Effort · 1 km <b>4'21–4'27</b></div>
+                  <div class="m-li">&nbsp;&nbsp;Récup · 2' sans cible</div>
+                  <div class="m-li">Retour au calme · 10'</div>
+                </div>
+              </div>
+              <div class="m-row" style="border:0"><span class="m-tag ok">Garde-fous : rien à signaler</span><span class="m-btn">Planifier</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calculateur d'allure -->
+        <div class="ecran-bloc">
+          <div class="txt">
+            <h3>Calculateur d'allure <span class="onglet">Constructeur de plan</span></h3>
+            <p>Un calculateur simple : tu choisis une distance, tu modifies le temps, l'allure ou la vitesse, et les autres champs se recalculent.</p>
+            <ul>
+              <li><b>Distances</b> : 5 km, 10 km, semi, marathon d'un clic, ou tape ta distance.</li>
+              <li><b>Temps</b> en heures, minutes, secondes ; <b>allure</b> en minutes et secondes par km ; <b>vitesse</b> en km/h.</li>
+              <li>Quand tu changes la distance, l'allure reste la même et le temps suit.</li>
+            </ul>
+          </div>
+          <div class="ecran" aria-label="Exemple de calculateur d'allure">
+            <div class="chrome"><i></i><i></i><i></i><span class="url">localhost:8000/plans.html</span><span class="ex">exemple</span></div>
+            <div class="in">
+              <div class="m-c"><div class="m-h">Calculateur d'allure</div>
+                <div class="m-row"><span>Distance</span><span class="mono">42,195 km</span></div>
+                <div class="m-row"><span>Temps</span><span class="mono">3 h 20 min 00 s</span></div>
+                <div class="m-row"><span>Allure</span><span class="mono">4 min 44 s/km</span></div>
+                <div class="m-row" style="border:0"><span>Vitesse</span><span class="mono">12,7 km/h</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prédicteur -->
+        <div class="ecran-bloc">
+          <div class="txt">
+            <h3>Prédicteur de course <span class="onglet">Constructeur de plan, sous le calculateur</span></h3>
+            <p>Les temps que Garmin te prédit sur 5 km, 10 km, semi et marathon, avec l'allure correspondante.</p>
+            <ul>
+              <li><b>Actuel</b> : les 4 temps du jour et leur écart avec il y a 4 semaines.</li>
+              <li><b>4 s / 6 mois / 1 an</b> : la courbe d'évolution, une ligne par distance. Survole ou navigue au clavier pour lire une date ; « Valeurs en tableau » donne tout sans survol.</li>
+            </ul>
+            <p class="astuce"><b>À savoir.</b> Ce sont les estimations de Garmin, en conditions idéales : pas un objectif de course. Sans assez de sorties récentes, les distances restent vides.</p>
+          </div>
+          <div class="ecran" aria-label="Exemple de prédicteur de course">
+            <div class="chrome"><i></i><i></i><i></i><span class="url">localhost:8000/plans.html</span><span class="ex">exemple</span></div>
+            <div class="in">
+              <div class="m-c"><div class="m-h">Prédicteur de course</div>
+                <div class="m-row"><span>5 km</span><span>24:10 · 4:50/km</span></div>
+                <div class="m-row"><span>10 km</span><span>50:20 · 5:02/km</span></div>
+                <div class="m-row"><span>Semi</span><span>1:51:30 · 5:17/km</span></div>
+                <div class="m-row"><span>Marathon</span><span>3:51:00 · 5:28/km</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Archive -->
+        <div class="ecran-bloc">
+          <div class="txt">
+            <h3>Archive des plans <span class="onglet">Constructeur de plan, tout en bas</span></h3>
+            <p>Une fois la course passée, son plan quitte l'Accueil et rejoint l'Archive.</p>
+            <ul>
+              <li><b>Résultat</b> : chrono visé, chrono réalisé, écart (« 0'45 sous la cible ») et séances faites.</li>
+              <li>Un clic rouvre le plan sur l'Accueil, marqué « archivé ».</li>
+            </ul>
+          </div>
+          <div class="ecran" aria-label="Exemple d'archive">
+            <div class="chrome"><i></i><i></i><i></i><span class="url">localhost:8000/plans.html</span><span class="ex">exemple</span></div>
+            <div class="in">
+              <div class="m-c"><div class="m-h">Archive</div>
+                <div class="m-row"><span>Semi de Orléans · 1h30</span><span class="m-tag ok">0'45 sous la cible</span></div>
+                <div class="m-row" style="border:0"><span>10 km de Amiens</span><span class="m-tag">abandonné</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Explorer -->
+        <div class="ecran-bloc">
+          <div class="txt">
+            <h3>Data Analytique <span class="onglet">/explorer.html</span></h3>
+            <p>Ton historique d'un coup d'œil, calculé sur ton ordinateur, sans IA.</p>
+            <ul>
+              <li><b>Volume</b> en tête : km et heures par semaine, mois ou année, cible hebdomadaire en pointillé.</li>
+              <li><b>Raccourcis</b> (« Minutes sous 4'00/km », « Km par type »…) : le résultat s'affiche dans le Graphique personnalisé, qui s'ouvre tout seul.</li>
+              <li><b>Analyses avancées</b> : meilleurs efforts, découplage cardiaque, charge aiguë / chronique, efficacité aérobie.</li>
+              <li><b>Dernières sorties</b> : les 20 plus récentes.</li>
+            </ul>
+            <p class="astuce"><b>Astuce.</b> Une question non prévue ? Pose-la au coach : il interroge ta base.</p>
+          </div>
+          <div class="ecran" aria-label="Exemple d'écran Data Analytique">
+            <div class="chrome"><i></i><i></i><i></i><span class="url">localhost:8000/explorer.html</span><span class="ex">exemple</span></div>
+            <div class="in">
+              <div class="m-c"><div class="m-h">Volume mensuel, 12 mois</div>
+                <div class="m-row"><span>Kilomètres</span><span class="mono">nov. 179 · oct. 256 · sept. 301</span></div>
+                <div class="m-row" style="border:0"><span>Heures</span><span class="mono">nov. 16,7 · oct. 23,7 · sept. 26,5</span></div>
+              </div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap"><span class="m-tag">Minutes sous 4'00/km</span><span class="m-tag">10 km sous 50'</span><span class="m-tag">Km par type</span><span class="m-tag a">Meilleurs efforts</span><span class="m-tag a">Découplage</span><span class="m-tag a">Charge</span></div>
+              <div class="m-g" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+                <div class="m-c"><div class="m-h">Min &lt; 4'00</div><div class="m-big" style="font-size:18px">310</div></div>
+                <div class="m-c"><div class="m-h">Min &lt; 4'30</div><div class="m-big" style="font-size:18px">1 450</div></div>
+                <div class="m-c"><div class="m-h">Min &lt; 5'00</div><div class="m-big" style="font-size:18px">6 200</div></div>
+              </div>
+              <div class="m-c"><div class="m-h">Minutes plus vite que 4'30/km, par année</div>
+                <svg class="m-svg" viewBox="0 0 300 92" role="img" aria-label="Barres par année">
+                  <line x1="30" x2="300" y1="80" y2="80" stroke="var(--line)"/>
+                  <g fill="var(--accent)"><rect x="50" y="67" width="44" height="13" rx="2"/><rect x="130" y="56" width="44" height="24" rx="2"/><rect x="210" y="39" width="44" height="41" rx="2"/></g>
+                  <g text-anchor="middle"><text x="72" y="91">2024</text><text x="152" y="91">2025</text><text x="232" y="91">2026</text><text x="72" y="62">210</text><text x="152" y="51">380</text><text x="232" y="34">640</text></g>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hall of Fame -->
+        <div class="ecran-bloc">
+          <div class="txt">
+            <h3>Hall of Fame <span class="onglet">/hall.html</span></h3>
+            <p>Toutes tes courses sur une frise (marathons au-dessus, semis en dessous) et une étoile par record actuel.</p>
+            <ul>
+              <li><b>Clique une course</b> : chrono, allure, moitiés, FC, météo, ressenti, lien vers la sortie.</li>
+              <li><b>Clique une étoile</b> : ton record, le précédent et la courbe de progression.</li>
+              <li>En haut : nombre de marathons et progression vers la Six Star des Majors.</li>
+            </ul>
+            <p class="astuce"><b>Records automatiques.</b> Après chaque synchro, le cockpit cherche tes meilleurs 1 km, 5 km, 10 km, semi et marathon dans tes sorties (GPS seconde par seconde). Un meilleur temps n'entre jamais seul : il apparaît en tête de la page, dans « Nouveaux records à valider ». Tu cliques sur <b>Valider</b> (temps GPS, en jaune), ou tu saisis d'abord ton <b>chrono officiel</b> (en vert, il fait foi), ou sur <b>Rejeter</b>.</p>
+          </div>
+          <div class="ecran" aria-label="Exemple de frise du Hall of Fame">
+            <div class="chrome"><i></i><i></i><i></i><span class="url">localhost:8000/hall.html</span><span class="ex">exemple</span></div>
+            <div class="in">
+              <div class="m-c">
+                <div class="m-h">Mes courses</div>
+                <svg class="m-frise" viewBox="0 0 320 150" role="img" aria-label="Frise : marathons au-dessus, semis en dessous, étoiles des records sur la ligne">
+                  <line x1="6" x2="314" y1="78" y2="78" stroke="var(--line)" stroke-width="2"/>
+                  <g fill="var(--accent)">
+                    <path d="M40 40c-4 0-7 3-7 7 0 5 7 12 7 12s7-7 7-12c0-4-3-7-7-7z"/><path d="M120 22c-4 0-7 3-7 7 0 5 7 12 7 12s7-7 7-12c0-4-3-7-7-7z"/>
+                    <path d="M210 40c-4 0-7 3-7 7 0 5 7 12 7 12s7-7 7-12c0-4-3-7-7-7z"/><path d="M290 22c-4 0-7 3-7 7 0 5 7 12 7 12s7-7 7-12c0-4-3-7-7-7z"/>
+                  </g>
+                  <g stroke="var(--line)"><line x1="40" x2="40" y1="60" y2="78"/><line x1="120" x2="120" y1="42" y2="78"/><line x1="210" x2="210" y1="60" y2="78"/><line x1="290" x2="290" y1="42" y2="78"/>
+                    <line x1="80" x2="80" y1="78" y2="96"/><line x1="250" x2="250" y1="78" y2="96"/></g>
+                  <g fill="var(--blue)"><path d="M80 116c-4 0-7-3-7-7 0-5 7-12 7-12s7 7 7 12c0 4-3 7-7 7z"/><path d="M250 116c-4 0-7-3-7-7 0-5 7-12 7-12s7 7 7 12c0 4-3 7-7 7z"/></g>
+                  <g fill="#c98a00"><path d="M80 71l2 4 4.5.6-3.3 3.1.9 4.4-4.1-2.2-4.1 2.2.9-4.4-3.3-3.1 4.5-.6z"/><path d="M290 71l2 4 4.5.6-3.3 3.1.9 4.4-4.1-2.2-4.1 2.2.9-4.4-3.3-3.1 4.5-.6z"/></g>
+                  <text x="40" y="22" text-anchor="middle" class="fort">Madrid</text><text x="40" y="33" text-anchor="middle">4h25</text>
+                  <text x="120" y="8" text-anchor="middle" class="fort">Lisbonne</text><text x="120" y="18" text-anchor="middle">3h45</text>
+                  <text x="210" y="22" text-anchor="middle" class="fort">Nantes</text><text x="210" y="33" text-anchor="middle">3h41'12</text>
+                  <text x="290" y="8" text-anchor="middle" class="fort">Rennes</text><text x="290" y="18" text-anchor="middle">3h40'05</text>
+                  <text x="80" y="130" text-anchor="middle" class="fort">Angers</text><text x="80" y="141" text-anchor="middle">1h49'20</text>
+                  <text x="250" y="130" text-anchor="middle" class="fort">Tours</text><text x="250" y="141" text-anchor="middle">1h52'40</text>
+                </svg>
+              </div>
+              <div class="m-c"><div class="m-h">Record personnel · marathon</div>
+                <div class="m-big">3h40'05</div><div class="muted" style="font-size:10.5px;margin-top:2px">Marathon de Rennes · temps officiel</div>
+                <div class="m-row" style="margin-top:6px"><span class="muted">Record précédent</span><span class="mono">3h41'12 · Nantes</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Santé & nutrition -->
+        <div class="ecran-bloc">
+          <div class="txt">
+            <h3>Santé · Nutrition <span class="onglet">/sante.html</span></h3>
+            <p>Un onglet, quatre vues.</p>
+            <ul>
+              <li><b>Santé</b> : l'historique de tes pépins (cause, traitement, durée, suivi). « + Ajouter un pépin », puis modifie depuis la fiche.</li>
+              <li><b>Nutrition</b> : protocoles de course, recharge, récup, gels, repères. « + Ajouter » et « Modifier ».</li>
+              <li><b>Équipement</b> : chaussures et semelles, km et usure face à la limite fixée dans Garmin (orange à 80 %, rouge au-delà). Il vient de Garmin : pour ajouter ou renommer une paire, passe par Garmin.</li>
+              <li><b>Biométrie</b> : balance Withings, poids et composition dans le temps. Les pesées aberrantes sont écartées, jamais supprimées. Vide sans balance.</li>
+            </ul>
+            <p class="astuce"><b>À savoir.</b> Seul le poids du matin (avant 10h) entre dans la forme du jour : une baisse de 1,5 % ou plus ajoute 1 point. Tout reste sur ton ordinateur, jamais dans git.</p>
+          </div>
+          <div class="ecran" aria-label="Exemple d'écran Santé">
+            <div class="chrome"><i></i><i></i><i></i><span class="url">localhost:8000/sante.html</span><span class="ex">exemple</span></div>
+            <div class="in">
+              <div class="m-c">
+                <div class="m-row" style="align-items:flex-start"><div class="mono" style="width:78px;flex:none">12/03</div><div style="flex:1"><b>Contracture du mollet</b> <span class="m-tag ok">résolu</span><div class="muted" style="font-size:10.5px">Repos 3 jours, glace, étirements. Reprise J+2, résolu J+4.</div></div></div>
+                <div class="m-row" style="align-items:flex-start"><div class="mono" style="width:78px;flex:none">07/06</div><div style="flex:1"><b>Périostite tibiale</b> <span class="m-tag ok">résolu</span><div class="muted" style="font-size:10.5px">Renfo du tibial 4 semaines, footings plafonnés à 8 km.</div></div></div>
+                <div class="m-row" style="align-items:flex-start"><div class="mono" style="width:78px;flex:none">début 2026</div><div style="flex:1"><b>Syndrome de la bandelette ilio-tibiale</b> <span class="m-tag ok">résolu</span><div style="margin-top:3px"><span class="m-tag w">À compléter : date, traitement</span></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        
+      </section>
+
+      <!-- ============ ROUTINE ============ -->
+      <section class="bloc" id="routine">
+        <header>
+          <div class="eyebrow">Au quotidien</div>
+          <h2>Une semaine type avec le cockpit</h2>
+        </header>
+        <div class="routine">
+          <div class="moment"><span class="q">Chaque matin · 9h</span><h4>Synchro automatique</h4><p>Sorties, sommeil, santé et équipement arrivent de Garmin. Coup d'œil au feu de forme avant une séance dure.</p></div>
+          <div class="moment"><span class="q">Après une sortie</span><h4>⟳ Synchroniser</h4><p>Le coach débriefe la séance. Réponds-lui ton ressenti en une phrase.</p></div>
+          <div class="moment"><span class="q">Le dimanche</span><h4>Bilan et semaine suivante</h4><p>Lis le bilan du coach, puis vérifie et envoie la semaine suivante depuis le plan actif.</p></div>
+          <div class="moment"><span class="q">Régulièrement</span><h4>Revue dans le projet Claude</h4><p>Claude relit les débriefs et met à jour ton dossier athlète.</p></div>
+        </div>
+      </section>
+
+      <!-- ============ RÈGLES ============ -->
+      <section class="bloc" id="regles">
+        <header>
+          <div class="eyebrow">Les règles du jeu</div>
+          <h2>Ce que le cockpit fait, et ce qu'il ne fait jamais</h2>
+        </header>
+        <div class="regles">
+          <div class="regle"><h4>Rien ne part sans toi</h4><p>Aucune séance n'est envoyée à Garmin sans un clic et une confirmation. Pas d'envoi automatique, même la nuit.</p></div>
+          <div class="regle"><h4>%VMA en fourchette</h4><p>Une séance écrite « X % VMA » est injectée de X-1 à X+1 %. La montre affiche la fourchette, pas un point.</p><div class="ex">85 % de 15,0 km/h<br>→ 84-86 % = 4'39 – 4'46 /km</div></div>
+          <div class="regle"><h4>Fenêtre de 14 jours</h4><p>Dans les 14 jours : poussée sur la montre tout de suite. Au-delà : elle attend dans le calendrier Garmin jusqu'à J-14.</p></div>
+          <div class="regle"><h4>Garde-fous</h4><p>Date passée : envoi bloqué. Séance dure la veille ou le lendemain d'une autre : alerte. Au-delà de 14 jours : information.</p></div>
+          <div class="regle"><h4>Feu de forme</h4><p>Calculé sur tes 30 derniers jours, pas sur des moyennes de population. Chaque signal rapporte 0, 1 ou 2 points selon son écart à ta référence.</p><div class="feux"><span class="m-tag ok">0-1 point : vert</span><span class="m-tag w">2-3 : orange</span><span class="m-tag k">4 et plus : rouge</span></div></div>
+          <div class="regle"><h4>Le coach propose, tu décides</h4><p>Il ne modifie ni le plan ni la montre. Tu valides ou refuses, et la décision est notée.</p></div>
+          <div class="regle"><h4>Un seul dossier athlète</h4><p>Le coach du cockpit et le projet Claude lisent le même dossier : <code>data/referentiel/mon-profil.md</code>.</p></div>
+          <div class="regle"><h4>Une sortie, une ligne</h4><p>Une sortie présente dans Garmin et Strava (départ à ±2 min) n'est comptée qu'une fois. Ton nom Strava est gardé, Garmin fait foi pour le reste.</p></div>
+          <div class="regle"><h4>Tes données chez toi</h4><p>Base, santé et nutrition dans <code>data/</code>, jamais dans git. </p></div>
+          <div class="regle"><h4>Sauvegarde automatique</h4><p>Chaque synchro termine par une archive du jour (base, historiques Strava et Withings, dossier de référence) dans <code>~/Sauvegardes/cockpit-running/</code>. Les 7 derniers jours et 4 semaines sont gardés. Un échec ne bloque jamais la synchro.</p></div>
+          <div class="regle"><h4>Claude en lecture seule</h4><p>Quand le coach a besoin de chiffres, le cockpit n'exécute que des lectures, coupées à 25 secondes.</p></div>
+          <div class="regle"><h4>Garmin d'abord, Strava en complément</h4><p>Garmin est la source des chiffres (sorties, santé, équipement). Strava n'apporte que ce que tu y écris : nom, commentaire, note, effort ressenti.</p></div>
+        </div>
+      </section>
+
+      <!-- ============ INSTALLATION ============ -->
+      <section class="bloc" id="installation">
+        <header>
+          <div class="eyebrow">Installation</div>
+          <h2>Quelques étapes, une seule fois</h2>
+          <p>Mac et Windows, dans un terminal (Terminal ou PowerShell), dans le dossier du projet. Compte une demi-heure, surtout d'attente.</p>
+        </header>
+        <div class="etapes">
+          <div class="etape"><div>
+            <h4>Installer Python 3.12 ou plus récent <span class="duree">5 min</span></h4>
+            <p>Va sur <b>python.org › Downloads</b> et lance l'installeur. <b>Sur Windows, coche « Add python.exe to PATH »</b> avant de cliquer sur Install. Vérifie ensuite la version : elle doit afficher 3.12 ou plus.</p>
+<pre class="cmd"><button type="button">Copier</button><span class="c"># Mac</span>
+python3 --version
+<span class="c"># Windows</span>
+py --version</pre>
+          </div></div>
+          <div class="etape"><div>
+            <h4>Préparer l'environnement <span class="duree">3 min</span></h4>
+            <p>Dézippe <code>cockpit-running</code> dans ton dossier personnel, ouvre un terminal dedans, puis crée un environnement isolé et installe les dépendances (<code>tzdata</code> sert sous Windows).</p>
+<pre class="cmd"><button type="button">Copier</button><span class="c"># Mac</span>
+cd ~/cockpit-running
+python3 -m venv .venv
+source .venv/bin/activate
+pip install garminconnect curl_cffi fitdecode requests tzdata
+
+<span class="c"># Windows (PowerShell)</span>
+cd $HOME\cockpit-running
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install garminconnect curl_cffi fitdecode requests tzdata</pre>
+            <p class="astuce"><b>Windows.</b> Si PowerShell refuse d'activer l'environnement (« l'exécution de scripts est désactivée »), lance une fois <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>, puis recommence l'activation.</p>
+          </div></div>
+          <div class="etape"><div>
+            <h4>Créer la base <span class="duree">quelques secondes</span></h4>
+            <p>Crée la base vide (<code>data/db/cockpit.db</code>), sans risque à relancer. Sous Windows, écris <code>py</code> à la place de <code>python</code> si besoin.</p>
+<pre class="cmd"><button type="button">Copier</button>python cockpit.py init</pre>
+          </div></div>
+          <div class="etape"><div>
+            <h4>Ouvrir le cockpit et renseigner tes repères <span class="duree">3 min</span></h4>
+            <p>Lance le serveur et ouvre <code>http://localhost:8000</code>. Dans <b>Réglages</b> (le bandeau orange t'y amène), renseigne prénom, âge, VMA, FC max, volume habituel et un texte libre (objectifs, blessures). Garde le terminal ouvert ; <kbd>Ctrl</kbd>+<kbd>C</kbd> arrête le serveur.</p>
+<pre class="cmd"><button type="button">Copier</button>python cockpit.py serve        <span class="c"># puis http://localhost:8000</span></pre>
+          </div></div>
+          <div class="etape"><div>
+            <h4>Importer l'archive Strava <span class="duree">3 à 5 min</span></h4>
+            <p>Sur strava.com (compte en français) : <b>Paramètres › Mon compte › Télécharger ou supprimer votre compte › Demander une archive</b>. Dépose le <code>.zip</code> reçu, sans le dézipper, dans <code>data/import/strava/</code> (à créer). Tu obtiens tout l'historique, seconde par seconde.</p>
+<pre class="cmd"><button type="button">Copier</button>python cockpit.py import-strava</pre>
+          </div></div>
+          <div class="etape"><div>
+            <h4>Connecter Garmin <span class="duree">5 à 10 min</span></h4>
+            <p>La première fois, le terminal demande ton e-mail Garmin, ton mot de passe et le code de double authentification. Les jetons restent sur ton ordinateur (environ un an). La synchro récupère ensuite Training Effect, VO2max, sommeil et santé, et rattache chaque sortie à sa jumelle Strava.</p>
+<pre class="cmd"><button type="button">Copier</button>python cockpit.py sync
+python cockpit.py relire-laps   <span class="c"># étapes des séances structurées</span>
+python cockpit.py classer       <span class="c"># EF, seuil, VMA, sortie longue, course</span></pre>
+          </div></div>
+          <div class="etape"><div>
+            <h4>Construire ton premier plan <span class="duree">5 min</span></h4>
+            <p>Dans <b>Constructeur de plan</b>, réponds aux questions, prévisualise, puis crée. Dans <b>Santé · Nutrition</b>, ajoute tes pépins, produits et protocoles. Les écrans de suivi se remplissent après l'import Strava et la synchro Garmin.</p>
+          </div></div>
+          <div class="etape"><div>
+            <h4>Connecter l'API Strava (facultatif) <span class="duree">5 min</span></h4>
+            <p>Pour recevoir tes commentaires Strava. Sur <b>strava.com › Paramètres › Mon API</b>, crée une application (nom : Cockpit Running, site : <code>http://localhost</code>, domaine de rappel : <code>localhost</code>), puis lance la commande et suis les instructions.</p>
+<pre class="cmd"><button type="button">Copier</button>python cockpit.py strava-connecter</pre>
+          </div></div>
+
+        </div>
+      </section>
+
+      <!-- ============ COMMANDES ============ -->
+      <section class="bloc" id="commandes">
+        <header>
+          <div class="eyebrow">Référence</div>
+          <h2>Les commandes</h2>
+          <p>À lancer dans le dossier du projet, environnement activé (Mac : <code>source .venv/bin/activate</code> · Windows : <code>.venv\Scripts\Activate.ps1</code>). Sous Windows, remplace <code>python</code> par <code>py</code> si la commande n'est pas reconnue.</p>
+        </header>
+        <div class="ref-wrap"><table class="ref">
+          <thead><tr><th>Commande</th><th>Ce qu'elle fait</th><th>Quand</th></tr></thead>
+          <tbody>
+            <tr><td><code>serve</code></td><td>Ouvre l'interface sur <code>localhost:8000</code> (<code>--port 8001</code> si occupé).</td><td>À chaque utilisation</td></tr>
+            
+            <tr><td><code>sync</code></td><td>Synchro Garmin, puis Strava, balance Withings, entretien (doublons, sauvegarde).</td><td>À la demande</td></tr>
+            
+            
+            <tr><td><code>strava-connecter</code></td><td>Autorise le cockpit à lire Strava (lecture seule).</td><td>Une fois</td></tr>
+            <tr><td><code>ressentis</code></td><td>Rattrape l'effort et la forme ressentis Garmin sur l'historique.</td><td>Une fois, puis automatique</td></tr>
+            <tr><td><code>capteurs</code></td><td>Rattrape le capteur de FC (brassard ou poignet) des sorties passées (<code>--depuis 2026-10-01</code>).</td><td>Une fois, puis automatique</td></tr>
+            <tr><td><code>usage</code></td><td>Résumé de ton usage du cockpit : pages, temps, clics, parcours (<code>--jours 7</code>).</td><td>Avant une revue de l'outil</td></tr>
+            <tr><td><code>sauvegarder</code></td><td>Fait l'archive du jour tout de suite.</td><td>Avant une grosse modification</td></tr>
+            <tr><td><code>init</code></td><td>Crée ou met à jour la base. Sans risque à relancer.</td><td>Après une mise à jour du code</td></tr>
+            <tr><td><code>import-strava</code></td><td>Importe l'archive Strava (<code>--limite N</code> pour tester).</td><td>Une fois</td></tr>
+            <tr><td><code>relire-laps</code></td><td>Relit les étapes des séances structurées depuis l'archive Strava.</td><td>Une fois, après la 1re synchro</td></tr>
+            <tr><td><code>classer</code></td><td>Recalcule le type de toutes les sorties (EF, seuil, VMA…).</td><td>Une fois, ou après un changement de VMA</td></tr>
+            <tr><td><code>records</code></td><td>Cherche tes records dans tes sorties et les propose au Hall of Fame (à valider dans la page) (<code>--depuis 2026-12-01</code> pour réexaminer, <code>--simuler</code> pour voir sans écrire).</td><td>Automatique après la synchro</td></tr>
+            <tr><td><code>charger-plan</code></td><td>Charge ou met à jour un plan par objectif (<code>plans/xxx.json</code>).</td><td>À chaque nouveau plan</td></tr>
+            
+            <tr><td><code>replanifier</code></td><td>Change la date d'une séance prévue (<code>replanifier 2 2026-11-05</code>), comme l'icône calendrier.</td><td>Si l'interface n'est pas ouverte</td></tr>
+            <tr><td><code>envoyer</code></td><td>Envoie une séance libre préparée par Claude (aperçu puis oui/non).</td><td>Séance hors plan</td></tr>
+            <tr><td><code>garmin-check</code></td><td>Diagnostic Garmin en lecture seule (<code>--seances</code> pour les définitions de séances).</td><td>En cas de doute</td></tr>
+            <tr><td><code>schema</code></td><td>Affiche la structure réelle de la base.</td><td>Pour vérifier</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <!-- ============ FAQ ============ -->
+      <section class="bloc" id="faq">
+        <header>
+          <div class="eyebrow">Dépannage</div>
+          <h2>Quand quelque chose coince</h2>
+        </header>
+        <div class="faq">
+          <details><summary>Bandeau « le serveur tourne sur une ancienne version du code »</summary><div><p>Le code a été mis à jour mais le serveur tourne toujours avec l'ancienne version en mémoire. Dans le Terminal : <kbd>Ctrl</kbd>+<kbd>C</kbd>, puis <code>python cockpit.py init</code> et <code>python cockpit.py serve</code>.</p></div></details>
+          <details><summary>La synchro du matin n'est pas passée</summary><div><p>Normal si l'ordinateur était fermé ou sans réseau à 9h : clique ⟳ Synchroniser. Le message d'erreur distingue « réseau indisponible » de « jetons Garmin refusés » ; dans ce cas, lance <code>python cockpit.py sync</code> et reconnecte-toi. Détail : <code>data/logs/sync_auto.log</code>.</p></div></details>
+          <details><summary>Un chrono du Hall of Fame est faux ou une course manque</summary><div><p>Une course récente : lance une synchro, les nouveaux records apparaissent en tête de la page, à valider ou à rejeter. Pour corriger un chrono déjà validé, ouvre la course et saisis le temps officiel. Une course plus ancienne se déclare dans <code>data/referentiel/courses.json</code>, puis recharge la page.</p></div></details>
+          <details><summary>Mon commentaire Strava n'apparaît pas</summary><div><p>Vérifie la connexion (<code>python cockpit.py strava-connecter</code>). Un commentaire ajouté après coup arrive à la synchro suivante.</p></div></details>
+          
+          <details><summary>La séance injectée n'apparaît pas sur la montre</summary><div><p>Lance une synchro de la montre avec Garmin Connect. Au-delà de 14 jours, la séance reste dans le calendrier Garmin jusqu'à J-14.</p></div></details>
+          <details><summary>« Address already in use » au lancement de serve</summary><div><p>Un autre serveur occupe déjà le port. Ferme l'autre fenêtre du Terminal, ou lance <code>python cockpit.py serve --port 8001</code> et ouvre <code>localhost:8001</code>.</p></div></details>
+          <details><summary>Le coach ne répond pas ou affiche une erreur</summary><div><p>Le coach passe par la commande <code>claude</code> : vérifie qu'elle existe (<code>which claude</code> sur Mac, <code>where claude</code> sous Windows) et que tu es connecté, puis clique Réessayer. Un débrief prend 20 à 60 secondes.</p></div></details>
+          <details><summary>Une séance est mal classée</summary><div><p>Le type est déduit des allures, calées sur ta VMA : une séance mixte peut tomber dans la mauvaise case. Après un test VMA, change-la dans <code>data/referentiel/reglages.json</code>, relance <code>serve</code>, puis <code>python cockpit.py classer</code>.</p></div></details>
+          <details><summary>J'ai perdu des fichiers du dossier data/</summary><div><p>Ouvre <code>~/Sauvegardes/cockpit-running/</code> (une archive par jour), décompresse la plus récente et recopie ce qu'il te faut. Le code, lui, est dans git.</p></div></details>
+          <details><summary>Je veux revenir à la version précédente du cockpit</summary><div><p>Chaque version est marquée dans git. <code>git tag</code> les liste, <code>git checkout v0.16</code> revient en arrière, <code>git checkout main</code> revient à la dernière. Tes données dans <code>data/</code> ne bougent pas.</p></div></details>
+        </div>
+      </section>
+
+      <!-- ============ LEXIQUE ============ -->
+      <section class="bloc" id="lexique">
+        <header>
+          <div class="eyebrow">Lexique</div>
+          <h2>Les mots du cockpit</h2>
+        </header>
+        <dl class="lexique">
+          <div><dt>VMA</dt><dd>Vitesse maximale aérobie, en km/h. Toutes les allures cibles en découlent.</dd></div>
+          <div><dt>EF</dt><dd>Endurance fondamentale : allure facile, conversation possible.</dd></div>
+          <div><dt>Seuil</dt><dd>Allure semi à 10 km, autour de 82-86 % VMA, souvent en fractions de 1 à 3 km.</dd></div>
+          <div><dt>AS10</dt><dd>Allure spécifique 10 km : l'allure visée le jour de la course.</dd></div>
+          <div><dt>RAC</dt><dd>Retour au calme : la partie lente en fin de séance.</dd></div>
+          <div><dt>Effort ressenti</dt><dd>Ta réponse de 1 (très facile) à 10 (maximal) à la question de fin de séance Garmin. Aussi appelé RPE.</dd></div>
+          <div><dt>Forme ressentie</dt><dd>Ta réponse de 1 à 5 (les smileys Garmin) sur ton état physique pendant la séance.</dd></div>
+          <div><dt>Prédiction Garmin</dt><dd>Temps que Garmin estime que tu peux tenir sur 5 km, 10 km, semi ou marathon aujourd'hui. Sert à suivre ta progression, pas à fixer un objectif.</dd></div>
+          <div><dt>VFC</dt><dd>Variabilité de la fréquence cardiaque, mesurée la nuit. Basse plusieurs nuits : récupération incomplète.</dd></div>
+          <div><dt>Découplage</dt><dd>Dérive du rapport vitesse / FC entre la 1re et la 2e moitié d'une sortie longue. Sous 5 % : l'endurance tient.</dd></div>
+          <div><dt>Charge aiguë / chronique</dt><dd>Km de la semaine divisés par la moyenne des 4 dernières. Au-dessus de 1,5 : hausse brutale.</dd></div>
+          <div><dt>Injection</dt><dd>Envoi d'une séance du cockpit vers ton calendrier Garmin, puis vers la montre.</dd></div>
+        </dl>
+        <footer class="pied">
+          <span>Cockpit Running · application locale, Python + SQLite · guide de la v0.20</span>
+          <span>Données Garmin via une API non officielle : à utiliser avec ton propre compte.</span>
+        </footer>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+"use strict";
+(function () {
+  /* ---------- Copier les commandes ---------- */
+  document.querySelectorAll("pre.cmd button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var pre = b.parentElement, txt = Array.from(pre.childNodes).filter(function (n) { return n !== b; }).map(function (n) { return n.textContent; }).join("");
+      txt = txt.split("\n").map(function (l) { return l.replace(/\s+#.*$/, ""); }).join("\n").trim();
+      var fini = function (ok) { b.textContent = ok ? "Copié" : "Sélectionné"; setTimeout(function () { b.textContent = "Copier"; }, 1600); };
+      try {
+        navigator.clipboard.writeText(txt).then(function () { fini(true); }, function () { selectionner(pre); fini(false); });
+      } catch (e) { selectionner(pre); fini(false); }
+    });
+  });
+  function selectionner(el) { try { var r = document.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) {} }
+
+  /* ---------- Bande-annonce sur canvas ---------- */
+  var cv = document.getElementById("film"), ctx = cv.getContext("2d");
+  var W = 960, H = 540;
+  var C = { fond: "#12151b", grille: "#1e232c", txt: "#e8eaed", sourd: "#8b93a1", orange: "#ff6a3d", bleu: "#6aa8ff", vert: "#4fd18b", ambre: "#f0b43c", rouge: "#ff6464", gris: "#3a414d" };
+  var reduit = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function ajuster() {
+    var r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (!r.width) return;
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.width * 9 / 16 * dpr);
+    ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  }
+  var ease = function (x) { x = Math.max(0, Math.min(1, x)); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  var seg = function (p, a, b) { return ease((p - a) / (b - a)); };
+  function titre(t, sous) {
+    ctx.fillStyle = C.orange; ctx.font = "600 15px 'Public Sans', sans-serif"; ctx.fillText(sous.toUpperCase(), 48, 62);
+    ctx.fillStyle = C.txt; ctx.font = "700 46px 'Barlow Condensed', 'Arial Narrow', sans-serif"; ctx.fillText(t.toUpperCase(), 48, 108);
+  }
+  function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function montre(x, y, s, ecran) {
+    ctx.fillStyle = C.gris; rrect(x - 18 * s, y - 70 * s, 36 * s, 140 * s, 10 * s); ctx.fill();
+    ctx.fillStyle = "#0b0d11"; ctx.beginPath(); ctx.arc(x, y, 52 * s, 0, 7); ctx.fill();
+    ctx.strokeStyle = C.sourd; ctx.lineWidth = 4 * s; ctx.beginPath(); ctx.arc(x, y, 52 * s, 0, 7); ctx.stroke();
+    if (ecran) { ctx.fillStyle = C.txt; ctx.textAlign = "center"; ctx.font = (13 * s) + "px 'JetBrains Mono', monospace"; ecran.forEach(function (l, i) { ctx.fillStyle = i === 0 ? C.orange : C.txt; ctx.fillText(l, x, y - 8 * s + i * 18 * s); }); ctx.textAlign = "left"; }
+  }
+  var rng = (function () { var s = 7; return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; })();
+  var particules = Array.from({ length: 70 }, function (_, i) { return { src: i % 2, d: rng() * .55, v: .45 + rng() * .3, dy: (rng() - .5) * 60 }; });
+  var route = Array.from({ length: 220 }, function (_, i) { var a = i / 220 * Math.PI * 2; return { x: 600 + Math.cos(a) * 210 + Math.cos(3 * a) * 28, y: 300 + Math.sin(a) * 120 + Math.sin(2 * a) * 26 }; });
+  var allure = Array.from({ length: 300 }, function (_, i) { var bloc = Math.floor(i / 30); var effort = bloc % 2 === 1 && i > 40 && i < 260; return 250 + (effort ? -95 : 0) + Math.sin(i * .7) * 6 + (rng() - .5) * 8; });
+  var fc = []; (function () { var v = 330; for (var i = 0; i < 300; i++) { var cible = allure[i] < 200 ? 175 : 245; v += (cible - v) * .06; fc.push(v + Math.sin(i * .3) * 2); } })();
+
+  var SCENES = [
+    { nom: "Données", titre: "Garmin + Strava", texte: "Ta montre et ton archive Strava, réunies et dédoublonnées dans une base sur ton ordinateur.", dur: 6,
+      draw: function (p) {
+        titre("Une seule base", "Tes données");
+        montre(170, 250, .9, ["GARMIN", "sync"]);
+        ctx.fillStyle = C.gris; rrect(110, 380, 120, 82, 10); ctx.fill(); ctx.fillStyle = C.orange; ctx.font = "700 20px 'Barlow Condensed', sans-serif"; ctx.textAlign = "center"; ctx.fillText("STRAVA", 170, 418); ctx.fillStyle = C.sourd; ctx.font = "12px 'Public Sans', sans-serif"; ctx.fillText("archive .zip", 170, 440); ctx.textAlign = "left";
+        var bx = 760, by = 300;
+        ctx.fillStyle = "#1c212a"; ctx.strokeStyle = C.orange; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(bx, by - 70, 90, 26, 0, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx - 90, by - 70); ctx.lineTo(bx - 90, by + 70); ctx.ellipse(bx, by + 70, 90, 26, 0, Math.PI, 0, true); ctx.lineTo(bx + 90, by - 70); ctx.stroke();
+        ctx.strokeStyle = "#2b313b"; ctx.beginPath(); ctx.ellipse(bx, by, 90, 26, 0, 0, Math.PI); ctx.stroke();
+        particules.forEach(function (q) {
+          var k = Math.max(0, Math.min(1, (p - q.d) / q.v)); if (k <= 0 || k >= 1) return;
+          var sx = 230, sy = q.src ? 420 : 250, x = sx + (bx - 90 - sx) * k, y = sy + (by - sy) * ease(k) + Math.sin(k * Math.PI) * q.dy;
+          ctx.fillStyle = q.src ? C.orange : C.bleu; ctx.globalAlpha = .85; ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+        });
+        var n = Math.round(1040 * seg(p, .1, .85)), m = (1.37 * seg(p, .15, .9)).toFixed(2).replace(".", ",");
+        ctx.fillStyle = C.txt; ctx.textAlign = "center"; ctx.font = "600 34px 'JetBrains Mono', monospace"; ctx.fillText(n.toLocaleString("fr-FR"), bx, by - 6);
+        ctx.fillStyle = C.sourd; ctx.font = "13px 'Public Sans', sans-serif"; ctx.fillText("sorties", bx, by + 16); ctx.fillText(m + " M points GPS", bx, by + 46); ctx.fillText("exemple", bx, by + 116); ctx.textAlign = "left";
+      } },
+    { nom: "Détail", titre: "Chaque seconde", texte: "Allure, FC et altitude seconde par seconde. Les séances structurées sont décomposées : chauffe, blocs, récups, retour au calme.", dur: 6,
+      draw: function (p) {
+        titre("Chaque seconde compte", "Détail d'une sortie");
+        var x0 = 60, x1 = 900, y0 = 160, y1 = 470, n = Math.max(2, Math.floor(300 * seg(p, 0, .85)));
+        ctx.strokeStyle = C.grille; ctx.lineWidth = 1; for (var g = 0; g < 5; g++) { var yy = y0 + g * (y1 - y0) / 4; ctx.beginPath(); ctx.moveTo(x0, yy); ctx.lineTo(x1, yy); ctx.stroke(); }
+        var X = function (i) { return x0 + i / 299 * (x1 - x0); };
+        ctx.fillStyle = "#232934"; ctx.beginPath(); ctx.moveTo(X(0), y1); for (var i = 0; i < n; i++) ctx.lineTo(X(i), y1 - 30 - Math.sin(i / 40) * 18 - i / 30); ctx.lineTo(X(n - 1), y1); ctx.fill();
+        ctx.lineWidth = 2.6; ctx.strokeStyle = C.orange; ctx.beginPath(); for (i = 0; i < n; i++) { var y = y0 + (allure[i] - 140) / 140 * (y1 - y0 - 60); i ? ctx.lineTo(X(i), y) : ctx.moveTo(X(i), y); } ctx.stroke();
+        ctx.lineWidth = 2; ctx.strokeStyle = C.bleu; ctx.beginPath(); for (i = 0; i < n; i++) { y = y0 + (fc[i] - 160) / 200 * (y1 - y0); i ? ctx.lineTo(X(i), y) : ctx.moveTo(X(i), y); } ctx.stroke();
+        var c = X(n - 1); ctx.strokeStyle = C.sourd; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(c, y0); ctx.lineTo(c, y1); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = "#1c212a"; rrect(Math.min(c + 10, 700), y0 + 6, 190, 40, 8); ctx.fill();
+        ctx.fillStyle = C.txt; ctx.font = "13px 'JetBrains Mono', monospace"; var a = allure[n - 1]; ctx.fillText(Math.floor(a / 60) + "'" + String(Math.round(a % 60)).padStart(2, "0") + "/km · " + Math.round(100 + (360 - fc[n - 1]) / 2) + " bpm", Math.min(c + 22, 712), y0 + 31);
+        ctx.font = "12px 'Public Sans', sans-serif"; ctx.fillStyle = C.orange; ctx.fillText("● allure", x0, y1 + 30); ctx.fillStyle = C.bleu; ctx.fillText("● fréquence cardiaque", x0 + 80, y1 + 30); ctx.fillStyle = C.sourd; ctx.fillText("▮ altitude", x0 + 250, y1 + 30);
+      } },
+    { nom: "Vent", titre: "Le vent, km par km", texte: "Ta direction GPS comparée au vent du jour : face, dos ou côté, avec l'allure et la FC de chaque groupe de kilomètres.", dur: 6,
+      draw: function (p) {
+        titre("Le vent, km par km", "Débrief de course");
+        var t = p * 6;
+        ctx.strokeStyle = "#2a303a"; ctx.lineWidth = 2;
+        for (var r = 0; r < 7; r++) for (var c2 = 0; c2 < 4; c2++) { var x = ((c2 * 260 + t * 90 + r * 47) % 1000) - 40, y = 150 + r * 52; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 34, y); ctx.lineTo(x + 26, y - 6); ctx.moveTo(x + 34, y); ctx.lineTo(x + 26, y + 6); ctx.stroke(); }
+        var n = Math.floor(route.length * seg(p, .05, .85));
+        for (var i = 1; i < n; i++) {
+          var a = route[i - 1], b = route[i], dx = b.x - a.x, cmp = dx / Math.hypot(dx, b.y - a.y);
+          ctx.strokeStyle = cmp < -.45 ? C.orange : cmp > .45 ? C.vert : C.sourd; ctx.lineWidth = 6; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+        if (n > 1) { var q = route[n - 1]; ctx.fillStyle = C.txt; ctx.beginPath(); ctx.arc(q.x, q.y, 7, 0, 7); ctx.fill(); }
+        ctx.font = "13px 'Public Sans', sans-serif";
+        [["Vent de face", C.orange, "4'50 · FC 179"], ["Vent de dos", C.vert, "4'51 · FC 177"], ["Vent de côté", C.sourd, "4'56 · FC 179"]].forEach(function (l, k) {
+          var y = 180 + k * 58; ctx.fillStyle = l[1]; rrect(48, y, 12, 30, 3); ctx.fill(); ctx.fillStyle = C.txt; ctx.fillText(l[0], 70, y + 13); ctx.fillStyle = C.sourd; ctx.font = "12px 'JetBrains Mono', monospace"; ctx.fillText(l[2], 70, y + 30); ctx.font = "13px 'Public Sans', sans-serif";
+        });
+        ctx.fillStyle = C.sourd; ctx.fillText("vent d'ouest 31 km/h → (exemple)", 48, 380);
+      } },
+    { nom: "Forme", titre: "Ta forme du matin", texte: "FC de repos, VFC, sommeil et charge comparés à tes 30 derniers jours : un feu tricolore et un conseil pour la séance du jour.", dur: 6,
+      draw: function (p) {
+        titre("Feu vert ou pas ?", "Forme du jour");
+        var etat = p < .33 ? 0 : p < .66 ? 1 : 2, cols = [C.rouge, C.ambre, C.vert];
+        ctx.fillStyle = "#1c212a"; rrect(110, 150, 120, 330, 24); ctx.fill();
+        for (var k = 0; k < 3; k++) { ctx.fillStyle = k === etat ? cols[k] : "#2a303a"; ctx.beginPath(); ctx.arc(170, 210 + k * 105, 38, 0, 7); ctx.fill(); if (k === etat) { ctx.globalAlpha = .25; ctx.beginPath(); ctx.arc(170, 210 + k * 105, 52, 0, 7); ctx.fill(); ctx.globalAlpha = 1; } }
+        var sig = [["FC de repos", [63, 61, 58], " bpm", 50, 70, 58], ["VFC nocturne", [35, 39, 44], " ms", 25, 55, 42], ["Sommeil", [5.6, 6.8, 7.6], " h", 4, 9, 7], ["Body Battery", [44, 66, 88], "", 0, 100, 70]];
+        ctx.font = "15px 'Public Sans', sans-serif";
+        sig.forEach(function (s, i) {
+          var y = 180 + i * 72, v = s[1][0] + (s[1][2] - s[1][0]) * ease(p), x0 = 320, w = 470;
+          ctx.fillStyle = C.txt; ctx.fillText(s[0], x0, y);
+          ctx.fillStyle = "#232934"; rrect(x0, y + 12, w, 12, 6); ctx.fill();
+          var ref = x0 + (s[5] - s[3]) / (s[4] - s[3]) * w; ctx.fillStyle = C.sourd; ctx.fillRect(ref - 1, y + 6, 2, 24);
+          ctx.fillStyle = cols[etat]; rrect(x0, y + 12, Math.max(12, (v - s[3]) / (s[4] - s[3]) * w), 12, 6); ctx.fill();
+          ctx.fillStyle = C.txt; ctx.font = "14px 'JetBrains Mono', monospace"; ctx.fillText((s[2] === " h" ? v.toFixed(1).replace(".", ",") : Math.round(v)) + s[2], x0 + w + 16, y + 23); ctx.font = "15px 'Public Sans', sans-serif";
+        });
+        ctx.fillStyle = cols[etat]; ctx.font = "700 24px 'Barlow Condensed', sans-serif";
+        ctx.fillText(["RÉCUPÉRATION EN COURS : PAS D'INTENSITÉ", "FATIGUE PRÉSENTE : BORNE BASSE", "RÉCUPÉRÉ : SÉANCE DURE OK"][etat], 320, 480);
+      } },
+    { nom: "Plan", titre: "Un plan, ta montre", texte: "Un plan par objectif, semaine par semaine. Tu cliques « Injecter », les séances partent dans Garmin et sur la montre.", dur: 7,
+      draw: function (p) {
+        titre("Du plan à la montre", "Plans par objectif");
+        var typesS = [[0, 1, 2, 1, 0, 3, 4], [0, 1, 2, 1, 0, 3, 4], [0, 1, 2, 1, 0, 3, 4], [0, 1, 2, 1, 0, 3, 4], [0, 1, 2, 1, 0, 1, 5]];
+        var cols = ["#222731", "#3b4d6b", C.orange, "#2f3a4a", C.ambre, C.vert, C.rouge], jours = ["L", "M", "M", "J", "V", "S", "D"];
+        var x0 = 60, y0 = 160, cw = 62, ch = 50;
+        ctx.font = "12px 'Public Sans', sans-serif"; ctx.fillStyle = C.sourd; jours.forEach(function (j, i) { ctx.fillText(j, x0 + i * (cw + 8) + 26, y0 - 10); });
+        typesS.forEach(function (sem, w) {
+          ctx.fillStyle = C.sourd; ctx.fillText("S" + (w + 1), x0 - 34, y0 + w * (ch + 8) + 30);
+          sem.forEach(function (t, j) {
+            var k = w * 7 + j, apparition = seg(p, k * .01, k * .01 + .2); if (apparition <= 0) return;
+            var envoi = w === 1 && t > 0 ? seg(p, .62 + j * .03, .86 + j * .02) : 0;
+            var x = x0 + j * (cw + 8), y = y0 + w * (ch + 8);
+            if (envoi > 0 && envoi < 1) { x = x + (780 - x) * envoi; y = y + (310 - y) * envoi; }
+            if (envoi >= 1) return;
+            ctx.globalAlpha = apparition; ctx.fillStyle = cols[t === 5 ? 6 : t === 4 ? 5 : t === 3 ? 4 : t === 2 ? 2 : t === 1 ? 1 : 0]; rrect(x, y, cw * (1 - envoi * .5), ch * (1 - envoi * .5), 8); ctx.fill(); ctx.globalAlpha = 1;
+          });
+        });
+        var bt = seg(p, .45, .55), presse = p > .58 && p < .64;
+        ctx.globalAlpha = bt; ctx.fillStyle = presse ? "#c2421c" : C.orange; rrect(x0 + 7 * (cw + 8) + 10, y0 + 58 + 6, 150, 38, 9); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.font = "600 13px 'Public Sans', sans-serif"; ctx.fillText("Injecter la semaine", x0 + 7 * (cw + 8) + 22, y0 + 58 + 30); ctx.globalAlpha = 1;
+        var arrive = seg(p, .86, .95);
+        montre(800, 310, 1.15, arrive > 0 ? ["MER", "VMA", "10×400 m"] : ["", "", ""]);
+        ctx.font = "12px 'Public Sans', sans-serif"; ctx.fillStyle = C.sourd;
+        [["EF", 1], ["VMA", 2], ["Seuil", 4], ["Sortie longue", 5], ["Course", 6]].forEach(function (l, i) { ctx.fillStyle = cols[l[1]]; rrect(60 + i * 120, 470, 14, 14, 3); ctx.fill(); ctx.fillStyle = C.sourd; ctx.fillText(l[0], 80 + i * 120, 482); });
+      } },
+    { nom: "Data", titre: "Data Analytique", texte: "Volumes, records par année, minutes passées sous une allure, découplage cardiaque : ton historique, interrogé en deux clics.", dur: 6,
+      draw: function (p) {
+        titre("Ton seuil progresse", "Data Analytique");
+        var ans = ["2021", "2022", "2023", "2024", "2025", "2026"], km = [120, 800, 1500, 2300, 2600, 2100], rap = [0, 0, 120, 210, 380, 640];
+        var x0 = 80, y1 = 450, h = 250;
+        ctx.strokeStyle = C.grille; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0 - 20, y1); ctx.lineTo(900, y1); ctx.stroke();
+        ans.forEach(function (a, i) {
+          var x = x0 + i * 135, bh = km[i] / 3000 * h * seg(p, i * .06, .5 + i * .06);
+          ctx.fillStyle = "#2f3744"; rrect(x, y1 - bh, 56, bh, 4); ctx.fill();
+          ctx.fillStyle = C.sourd; ctx.font = "13px 'Public Sans', sans-serif"; ctx.textAlign = "center"; ctx.fillText(a, x + 28, y1 + 22);
+          if (bh > 20) { ctx.fillStyle = C.txt; ctx.font = "12px 'JetBrains Mono', monospace"; ctx.fillText(km[i].toLocaleString("fr-FR"), x + 28, y1 - bh - 8); }
+          ctx.textAlign = "left";
+        });
+        var pl = seg(p, .5, .95); ctx.strokeStyle = C.orange; ctx.lineWidth = 3; ctx.beginPath();
+        var pts = ans.map(function (a, i) { return { x: x0 + i * 135 + 28, y: 175 + (1 - rap[i] / 1100) * 120 }; });
+        var tot = (pts.length - 1) * pl;
+        for (var i = 0; i <= Math.floor(tot); i++) { var q = pts[i]; i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }
+        var f = tot - Math.floor(tot), ia = Math.floor(tot); if (ia < pts.length - 1 && pl > 0) ctx.lineTo(pts[ia].x + (pts[ia + 1].x - pts[ia].x) * f, pts[ia].y + (pts[ia + 1].y - pts[ia].y) * f); ctx.stroke();
+        ctx.fillStyle = C.orange; ctx.font = "600 13px 'Public Sans', sans-serif"; ctx.fillText("— minutes plus vite que 4'30/km", 640, 150); ctx.fillStyle = C.sourd; ctx.fillText("▮ km par an (exemple)", 640, 170);
+      } },
+    { nom: "Coach", titre: "Ton coach", texte: "Pose-lui une question sur ton historique : il interroge ta base en lecture seule et te répond avec les chiffres et son avis.", dur: 6,
+      draw: function (p) {
+        titre("Demande à ton coach", "Ton coach");
+        var q = "Mes minutes sous 4'30 par année ?", n = Math.floor(q.length * seg(p, .02, .3));
+        ctx.font = "16px 'Public Sans', sans-serif"; var lw = ctx.measureText(q).width + 36;
+        ctx.fillStyle = C.orange; rrect(900 - lw, 150, lw, 46, 14); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.fillText(q.slice(0, n), 900 - lw + 18, 179);
+        var e1 = seg(p, .32, .42);
+        if (e1 > 0) {
+          ctx.globalAlpha = e1; ctx.fillStyle = "#1c212a"; rrect(60, 222, 560, 40, 12); ctx.fill();
+          ctx.fillStyle = C.sourd; ctx.font = "13px 'JetBrains Mono', monospace"; ctx.fillText("SELECT annee, SUM(dt) … WHERE vitesse > 1000/270", 78, 247); ctx.globalAlpha = 1;
+        }
+        var e2 = seg(p, .48, .62);
+        if (e2 > 0) {
+          ctx.globalAlpha = e2; ctx.fillStyle = "#1c212a"; rrect(60, 278, 560, 200, 14); ctx.fill();
+          var lignes = [["Année", "Min < 4'30"], ["2024", "210"], ["2025", "380"], ["2026", "640"]];
+          lignes.forEach(function (l, i) {
+            var y = 314 + i * 32; ctx.fillStyle = i ? C.txt : C.sourd; ctx.font = (i ? "15px" : "12px") + " 'JetBrains Mono', monospace";
+            ctx.fillText(l[0], 84, y); ctx.textAlign = "right"; ctx.fillText(l[1], 300, y); ctx.textAlign = "left";
+            if (i) { ctx.fillStyle = C.orange; rrect(330, y - 13, 260 * (parseInt(l[1].replace(/\s/g, ""), 10) / 640) * seg(p, .55 + i * .05, .8 + i * .03), 14, 4); ctx.fill(); }
+          });
+          ctx.fillStyle = C.sourd; ctx.font = "14px 'Public Sans', sans-serif"; ctx.fillText("Presque doublé chaque année : le seuil progresse.", 84, 458); ctx.globalAlpha = 1;
+        }
+        ctx.fillStyle = C.sourd; ctx.font = "13px 'Public Sans', sans-serif"; ctx.fillText("2 appels à Claude", 660, 440); ctx.fillText("requête exécutée par le cockpit,", 660, 460); ctx.fillText("en lecture seule", 660, 480);
+      } },
+    { nom: "Fin", titre: "Cockpit Running", texte: "Local, privé, sans abonnement. Ton historique et tes plans, chez toi.", dur: 4,
+      draw: function (p) {
+        var a = seg(p, 0, .5); ctx.globalAlpha = a; ctx.textAlign = "center";
+        ctx.fillStyle = C.txt; ctx.font = "700 88px 'Barlow Condensed', sans-serif"; ctx.fillText("COCKPIT", W / 2 - 110, 280);
+        ctx.fillStyle = C.orange; ctx.fillText("RUNNING", W / 2 + 120, 280);
+        ctx.fillStyle = C.sourd; ctx.font = "18px 'Public Sans', sans-serif"; ctx.fillText("Local · privé · sans abonnement", W / 2, 330);
+        ctx.textAlign = "left"; ctx.globalAlpha = 1;
+      } }
+  ];
+  var TOTAL = SCENES.reduce(function (s, x) { return s + x.dur; }, 0);
+  var debuts = []; SCENES.reduce(function (s, x) { debuts.push(s); return s + x.dur; }, 0);
+
+  var temps = 0, enLecture = false, dernier = null, sceneAffichee = -1, narration = false;
+  var bLecture = document.getElementById("lecture"), bVoix = document.getElementById("voix"), puces = document.getElementById("puces"), legende = document.getElementById("legende");
+  SCENES.forEach(function (s, i) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = s.nom; b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", function () { temps = debuts[i] + (enLecture ? 0 : s.dur * .999); dessiner(); });
+    puces.appendChild(b);
+  });
+  function parler(txt) {
+    if (!narration) return;
+    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(txt); u.lang = "fr-FR"; u.rate = 1.02; speechSynthesis.speak(u); } catch (e) {}
+  }
+  function dessiner() {
+    var idx = 0; for (var i = 0; i < SCENES.length; i++) if (temps >= debuts[i]) idx = i;
+    var s = SCENES[idx], p = Math.min(1, (temps - debuts[idx]) / s.dur);
+    ctx.fillStyle = C.fond; ctx.fillRect(0, 0, W, H);
+    ctx.save(); s.draw(p); ctx.restore();
+    ctx.fillStyle = "#262b34"; ctx.fillRect(0, H - 4, W, 4); ctx.fillStyle = C.orange; ctx.fillRect(0, H - 4, W * temps / TOTAL, 4);
+    if (idx !== sceneAffichee) {
+      sceneAffichee = idx;
+      legende.innerHTML = ""; var b = document.createElement("b"); b.textContent = s.titre; legende.appendChild(b); legende.appendChild(document.createTextNode(s.texte));
+      Array.from(puces.children).forEach(function (x, k) { x.setAttribute("aria-pressed", String(k === idx)); });
+      if (enLecture) parler(s.titre + ". " + s.texte);
+    }
+  }
+  function boucle(now) {
+    if (!enLecture) { dernier = null; return; }
+    if (dernier !== null) temps += (now - dernier) / 1000;
+    dernier = now; if (temps >= TOTAL) temps = 0;
+    dessiner(); requestAnimationFrame(boucle);
+  }
+  function lecture(on) {
+    enLecture = on; bLecture.textContent = on ? "❚❚ Pause" : "▶ Lecture"; bLecture.setAttribute("aria-pressed", String(on));
+    if (on) { sceneAffichee = -1; requestAnimationFrame(boucle); } else { try { speechSynthesis.cancel(); } catch (e) {} }
+  }
+  bLecture.addEventListener("click", function () { lecture(!enLecture); });
+  bVoix.addEventListener("click", function () {
+    narration = !narration; bVoix.setAttribute("aria-pressed", String(narration)); bVoix.textContent = narration ? "🔊 Narration" : "🔈 Narration";
+    if (narration) { var i = Math.max(0, sceneAffichee); parler(SCENES[i].titre + ". " + SCENES[i].texte); } else { try { speechSynthesis.cancel(); } catch (e) {} }
+  });
+  if (!("speechSynthesis" in window)) bVoix.hidden = true;
+
+  function demarrer() {
+    ajuster();
+    temps = reduit ? SCENES[0].dur * .999 : 0; dessiner();
+    if (!reduit) lecture(true);
+  }
+  window.addEventListener("resize", function () { ajuster(); dessiner(); });
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(demarrer, demarrer); } else { demarrer(); }
+  ajuster(); temps = SCENES[0].dur * .999; dessiner();
+})();
+</script>
+</body></html>

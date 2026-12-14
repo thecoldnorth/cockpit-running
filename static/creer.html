@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Créer une séance · Cockpit</title>
+<link rel="icon" type="image/svg+xml" href="/icone.svg">
+<link rel="apple-touch-icon" href="/icone-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#15181d">
+<script src="/dates.js"></script>
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--panel-2:#f0f2f5;--ink:#15181d;--muted:#6a717d;--line:#e2e5ea;--accent:#e4572e;--accent-soft:#fbe3db;--chip:#eef0f3;
+  --ok:#1f9d55;--ok-soft:#e3f5ea;--warn:#9a6b00;--warn-soft:#fff3d6;--ko:#b33;--ko-soft:#fde7e7;--blue:#2f6fd6;--blue-soft:#e3edfb;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1115;--panel:#171a20;--panel-2:#1d2129;--ink:#e8eaed;--muted:#8b93a1;--line:#262b34;--accent:#ff6a3d;--accent-soft:#3a2219;--chip:#222731;
+  --ok-soft:#173023;--ok:#6fdc9c;--warn-soft:#33290f;--warn:#f0c35a;--ko-soft:#3a1d1d;--ko:#ff8f8f;--blue:#6aa8ff;--blue-soft:#1a2740}}
+:root[data-theme="dark"]{--bg:#0f1115;--panel:#171a20;--panel-2:#1d2129;--ink:#e8eaed;--muted:#8b93a1;--line:#262b34;--accent:#ff6a3d;--accent-soft:#3a2219;--chip:#222731;
+  --ok-soft:#173023;--ok:#6fdc9c;--warn-soft:#33290f;--warn:#f0c35a;--ko-soft:#3a1d1d;--ko:#ff8f8f;--blue:#6aa8ff;--blue-soft:#1a2740}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:18px;margin:0;letter-spacing:.02em}h1 b{color:var(--accent)}
+.nav{display:flex;gap:4px;margin-left:8px;flex-wrap:wrap}.nav a{color:var(--muted);text-decoration:none;font-size:13px;padding:5px 10px;border-radius:8px}
+.nav a.on{background:var(--panel);color:var(--ink);border:1px solid var(--line)}.nav a:hover{color:var(--ink)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px;font-weight:600}
+.tag{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:99px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.warn{background:var(--warn-soft);color:var(--warn)}.tag.ko{background:var(--ko-soft);color:var(--ko)}
+.tag.a{background:var(--accent-soft);color:var(--accent)}.tag.b{background:var(--blue-soft);color:var(--blue)}
+.err{background:var(--ko-soft);color:var(--ko);padding:12px 14px;border-radius:10px;display:none;margin-bottom:12px}
+.muted{color:var(--muted)}.mono{font-family:var(--mono)}
+
+
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}@media (max-width:900px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}
+input,select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:13.5px var(--sans)}
+input.n{font-family:var(--mono)}
+.champs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.full{grid-column:1/-1}
+.modeles{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+.modeles button,.add{border:1px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:8px;padding:5px 10px;font:600 12px var(--sans);cursor:pointer}
+.bloc{background:var(--panel-2);border-radius:10px;padding:10px;margin-top:10px}
+.bloc-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:600;font-size:13px}
+.bloc-h button{margin-left:auto;border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px}
+.bl{display:grid;grid-template-columns:70px 110px 1fr 1fr;gap:8px;align-items:end}
+.bl2{display:grid;grid-template-columns:110px 1fr 1fr 1fr;gap:8px;align-items:end;margin-top:8px}
+@media (max-width:600px){.bl,.bl2,.champs{grid-template-columns:1fr 1fr}}
+.etapes{font:13px/1.9 var(--mono)}.etapes .l{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line)}
+.etapes .rep{color:var(--accent);font-weight:600}.etapes .cib{color:var(--muted)}
+.tot{margin-top:10px;font-size:13px;color:var(--muted)}
+.gf{padding:7px 10px;border-radius:8px;font-size:12.5px;margin-top:6px}.gf.info{background:var(--panel-2);color:var(--muted)}.gf.alerte{background:var(--warn-soft);color:var(--warn)}.gf.bloquant{background:var(--ko-soft);color:var(--ko)}.gf.ok{background:var(--ok-soft);color:var(--ok)}
+button.go{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:600 14px var(--sans);cursor:pointer;margin-top:14px}
+button.go:disabled{opacity:.45;cursor:not-allowed}
+.quand{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.quand-l{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.quand-l input{width:auto;min-width:170px;border-color:var(--accent);font-weight:600;color-scheme:light dark}
+.quand-l button.go{margin-top:0}
+.aide{font-size:12px;color:var(--muted);margin-top:8px}
+.lien-guide{font-size:12.5px;font-weight:700;color:#2a1c00;background:#ffc233;text-decoration:none;border:1px solid #e9a800;border-radius:99px;padding:4px 12px;box-shadow:0 1px 3px rgba(233,168,0,.35)}
+.lien-guide:hover{background:#ffb000;color:#1a1100}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>COCKPIT <b>RUNNING</b></h1><nav class="nav"><a href="/">Accueil</a><a href="/plans.html" class=on>Constructeur de plan</a><a href="/explorer.html">Data Analytique</a><a href="/hall.html">Hall of Fame</a><a href="/sante.html">Santé · Nutrition</a><a href="/reglages.html">Réglages</a></nav><a class="lien-guide" href="/guide.html" target="_blank" rel="noopener" title="Guide d'utilisation du cockpit (nouvel onglet)">User guide</a></header>
+  <div class="err" id="err"></div>
+  <div class="grid">
+    <section class="card">
+      <h2>Créer une séance</h2>
+      <div class="modeles"><span class="muted" style="font-size:12px;align-self:center">Partir de :</span>
+        <button data-m="ef">EF continue</button><button data-m="vma">VMA courte</button><button data-m="seuil">Seuil / AS10</button><button data-m="pyr">Pyramide</button><button data-m="sl">Sortie longue + bloc</button></div>
+      <div class="champs">
+        <div class="full"><label>Nom dans Garmin (60 car. max)</label><input id="nom" maxlength="60"></div>
+        <div><label>Type</label><select id="type"><option value="ef">EF</option><option value="vma">VMA</option><option value="seuil">Seuil</option><option value="spe">Allure spé</option><option value="sl">Sortie longue</option><option value="ef_active">EF active</option></select></div>
+        <div><label>VMA (km/h)</label><input id="vma" class="n" type="number" step="0.1" value="15.0"></div>
+        <div><label>Échauffement (min)</label><input id="chauffe" class="n" type="number" min="0" step="5" value="20"></div>
+        <div><label>Retour au calme (min)</label><input id="rac" class="n" type="number" min="0" step="5" value="10"></div>
+        <div><label>Fourchette (± % VMA)</label><input id="fen" class="n" type="number" min="0.5" step="0.5" value="1"></div>
+      </div>
+      <div id="blocs"></div>
+      <button class="add" id="add" style="margin-top:10px">+ Ajouter un bloc</button>
+      <div class="aide">Un bloc = n répétitions d'un effort (distance ou temps), avec sa récup entre chaque répétition, et une récup optionnelle après le bloc (entre deux séries). Cible en %VMA (fourchette ± du coach) ou en allure fixe (EF). Durées et allures au format 1'30 ou 90.</div>
+    </section>
+    <section class="card">
+      <h2>Aperçu Garmin</h2>
+      <div class="etapes" id="etapes"></div>
+      <div class="tot" id="tot"></div>
+      <div id="gf"></div>
+      <div class="quand"><label for="date">Date de la séance</label>
+        <div class="quand-l"><input id="date" type="date"><button class="go" id="envoyer" disabled>Planifier</button></div>
+        <div class="aide">Planifier = la séance est créée dans Garmin et posée dans ton calendrier Garmin à cette date. Envoyée sur la montre si elle a lieu dans les 14 jours, sinon par la synchro du matin.</div></div>
+      <div id="res"></div>
+    </section>
+  </div>
+</div>
+<script>
+"use strict";
+const VERSION_API_ATTENDUE = 16;
+const $ = (id) => document.getElementById(id);
+(() => { try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch(e){} })();
+const fmtAllure = (s) => { const t=Math.round(s); return `${Math.floor(t/60)}'${String(t%60).padStart(2,"0")}`; };
+const parseMs = (v) => { v=String(v||"").trim().replace(",","."); if (!v) return 0; const m=v.match(/^(\d+)\s*['':h]\s*(\d{1,2})?\s*(''|")?$/); if (m) return (+m[1])*60+(+(m[2]||0)); return parseFloat(v)||0; };
+const fmtMs = (s) => { s=Math.round(s||0); if (!s) return ""; return s>=60 ? `${Math.floor(s/60)}'${s%60?String(s%60).padStart(2,"0"):""}` : `${s}''`; };
+let blocs = [], minuteur = null, dernier = null;
+const MODELES = {
+  ef: {nom:"EF · 50'", type:"ef", chauffe:0, rac:0, blocs:[{n:1, mode:"temps", valeur:3000, cible:"allure", allure_min:330, allure_max:350}]},
+  vma: {nom:"VMA · 2×(10×30''/30'')", type:"vma", chauffe:20, rac:10, blocs:[{n:10, mode:"temps", valeur:30, cible:"pct", pct:100, recup_s:30, recup_apres_s:180}, {n:10, mode:"temps", valeur:30, cible:"pct", pct:100, recup_s:30}]},
+  seuil: {nom:"Seuil · 3×2 km à 84 %", type:"seuil", chauffe:25, rac:15, blocs:[{n:3, mode:"distance", valeur:2000, cible:"pct", pct:84, recup_s:120}]},
+  pyr: {nom:"VMA · pyramide 1'-2'-3'-2'-1'", type:"vma", chauffe:20, rac:10, blocs:[60,120,180,120,60].map(v=>({n:1, mode:"temps", valeur:v, cible:"pct", pct:v>120?92:96, recup_s:v/2}))},
+  sl: {nom:"SL · 1h15 dont 3×10' à 75 %", type:"sl", chauffe:0, rac:0, blocs:[{n:1, mode:"temps", valeur:2700, cible:"allure", allure_min:330, allure_max:350}, {n:3, mode:"temps", valeur:600, cible:"pct", pct:75, recup_s:120}, {n:1, mode:"temps", valeur:600, cible:"allure", allure_min:330, allure_max:350}]},
+};
+function appliquer(m){ $("nom").value=m.nom; $("type").value=m.type; $("chauffe").value=m.chauffe; $("rac").value=m.rac; blocs=JSON.parse(JSON.stringify(m.blocs)); rendreBlocs(); planifier(); }
+function champ(lbl, val, oninput, attrs={}){ const w=document.createElement("div"); const l=document.createElement("label"); l.textContent=lbl;
+  const i=document.createElement(attrs.select?"select":"input"); if (attrs.select){ for (const [v,t] of attrs.select){ const o=document.createElement("option"); o.value=v; o.textContent=t; i.append(o); } }
+  else { i.className="n"; } i.value=val; i.oninput=()=>oninput(i.value); i.onchange=()=>oninput(i.value); w.append(l,i); return w; }
+function rendreBlocs(){
+  const box=$("blocs"); box.innerHTML="";
+  blocs.forEach((b,k)=>{
+    const d=document.createElement("div"); d.className="bloc";
+    const h=document.createElement("div"); h.className="bloc-h"; h.textContent=`Bloc ${k+1}`;
+    const x=document.createElement("button"); x.textContent="×"; x.title="Supprimer"; x.onclick=()=>{ blocs.splice(k,1); rendreBlocs(); planifier(); }; h.append(x); d.append(h);
+    const l1=document.createElement("div"); l1.className="bl";
+    l1.append(champ("Répétitions", b.n, v=>{b.n=parseInt(v)||1; planifier();}));
+    l1.append(champ("Effort en", b.mode, v=>{b.mode=v; rendreBlocs(); planifier();}, {select:[["temps","temps"],["distance","distance"]]}));
+    l1.append(champ(b.mode==="distance"?"Distance (m)":"Durée (1'30 ou 90 s)", b.mode==="distance"?b.valeur:fmtMs(b.valeur), v=>{b.valeur = b.mode==="distance" ? (parseFloat(v)||0) : parseMs(v); planifier();}));
+    l1.append(champ("Cible", b.cible, v=>{b.cible=v; if (v==="allure"&&!b.allure_min){b.allure_min=330;b.allure_max=350;} if (v==="pct"&&!b.pct) b.pct=85; rendreBlocs(); planifier();}, {select:[["pct","% VMA"],["allure","allure fixe"]]}));
+    d.append(l1);
+    const l2=document.createElement("div"); l2.className="bl2";
+    if (b.cible==="pct") l2.append(champ("% VMA", b.pct, v=>{b.pct=parseFloat(v)||0; planifier();}));
+    else { l2.append(champ("Allure rapide", fmtAllure(b.allure_min||330), v=>{b.allure_min=parseMs(v); planifier();})); }
+    if (b.cible==="allure") l2.append(champ("Allure lente", fmtAllure(b.allure_max||350), v=>{b.allure_max=parseMs(v); planifier();}));
+    else l2.append(document.createElement("div"));
+    l2.append(champ("Récup entre répétitions", fmtMs(b.recup_s), v=>{b.recup_s=parseMs(v); planifier();}));
+    l2.append(champ("Récup après le bloc", fmtMs(b.recup_apres_s), v=>{b.recup_apres_s=parseMs(v); planifier();}));
+    d.append(l2); box.append(d);
+  });
+}
+function seance(){ return {nom:$("nom").value, date:$("date").value, type_seance:$("type").value, vma:parseFloat($("vma").value), fenetre_pct:parseFloat($("fen").value),
+  chauffe_min:parseFloat($("chauffe").value)||0, rac_min:parseFloat($("rac").value)||0, blocs}; }
+async function appel(confirmer){
+  const r = await fetch("/api/creer", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({seance:seance(), confirmer})});
+  const d = await r.json(); if (d.erreur) throw new Error(d.erreur);
+  if ((d.version_api||0) < VERSION_API_ATTENDUE) throw new Error("le serveur tourne sur une ancienne version du code. Arrête-le (Ctrl+C) et relance : python cockpit.py serve");
+  return d;
+}
+function rendre(d){
+  dernier=d; const et=$("etapes"); et.innerHTML="";
+  for (const l of d.lignes){ const r=document.createElement("div"); r.className="l"; r.style.paddingLeft=(l.niv*18)+"px";
+    const a=document.createElement("span"); a.textContent=l.texte; if (!l.cible) a.className="rep"; const b=document.createElement("span"); b.className="cib"; b.textContent=l.cible||""; r.append(a,b); et.append(r); }
+  $("tot").textContent=`Durée estimée ~${Math.round(d.duree_estimee_s/60)} min · distance estimée ~${(d.distance_estimee_m/1000).toFixed(1)} km`;
+  const gf=$("gf"); gf.innerHTML="";
+  if (!d.garde_fous.length){ const x=document.createElement("div"); x.className="gf ok"; x.textContent="Garde-fous : rien à signaler."; gf.append(x); }
+  for (const g of d.garde_fous){ const x=document.createElement("div"); x.className="gf "+g.niveau; x.textContent=(g.niveau==="alerte"?"Attention : ":g.niveau==="bloquant"?"Bloquant : ":"")+g.texte; gf.append(x); }
+  $("envoyer").disabled = d.garde_fous.some(g=>g.niveau==="bloquant");
+}
+function planifier(){ clearTimeout(minuteur); minuteur=setTimeout(async()=>{
+  try { rendre(await appel(false)); $("err").style.display="none"; }
+  catch(e){ $("err").textContent=e.message; $("err").style.display="block"; $("envoyer").disabled=true; } }, 350); }
+$("add").onclick=()=>{ blocs.push({n:1, mode:"distance", valeur:1000, cible:"pct", pct:85, recup_s:90}); rendreBlocs(); planifier(); };
+for (const b of document.querySelectorAll(".modeles button")) b.onclick=()=>appliquer(MODELES[b.dataset.m]);
+for (const k of ["nom","date","type","vma","chauffe","rac","fen"]) $(k).addEventListener("input", planifier);
+fetch("/api/reglages").then(r => r.json()).then(d => { if (d.vma_kmh){ $("vma").value = d.vma_kmh; planifier(); } }).catch(() => {});
+$("envoyer").onclick=async()=>{
+  const j=new Date($("date").value).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  const al=dernier.garde_fous.filter(g=>g.niveau==="alerte").map(g=>"⚠ "+g.texte).join("\n");
+  if (!confirm(`Planifier « ${$("nom").value} » le ${j} ?\n\nElle sera ajoutée à ton calendrier Garmin.\n\n~${Math.round(dernier.duree_estimee_s/60)} min${al?"\n\n"+al:""}`)) return;
+  $("envoyer").disabled=true;
+  try { const d=await appel(true); const x=document.createElement("div"); x.className="gf ok"; x.textContent=`Planifiée le ${new Date(d.date).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}, dans ton calendrier Garmin (séance ${d.garmin_workout_id}). Visible dans Accueil > Prochaines séances, et replanifiable avec l'icône calendrier.`; $("res").innerHTML=""; $("res").append(x); }
+  catch(e){ $("err").textContent="Planification impossible : "+e.message; $("err").style.display="block"; $("envoyer").disabled=false; }
+};
+(() => { const d=new Date(); const iso=(x)=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;
+  $("date").min=iso(d); d.setDate(d.getDate()+1); $("date").value=iso(d); appliquer(MODELES.seuil); })();
+</script>
+<script src="/suivi.js" defer></script>
+</body>
+</html>

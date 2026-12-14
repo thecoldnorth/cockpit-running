@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Analytique · Cockpit</title>
+<link rel="icon" type="image/svg+xml" href="/icone.svg">
+<link rel="apple-touch-icon" href="/icone-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#15181d">
+<script src="/dates.js"></script>
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--panel-2:#f0f2f5;--ink:#15181d;--muted:#6a717d;--line:#e2e5ea;--accent:#e4572e;--accent-soft:#fbe3db;--chip:#eef0f3;
+  --ok:#1f9d55;--ok-soft:#e3f5ea;--warn:#9a6b00;--warn-soft:#fff3d6;--ko:#b33;--ko-soft:#fde7e7;--blue:#2f6fd6;--blue-soft:#e3edfb;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1115;--panel:#171a20;--panel-2:#1d2129;--ink:#e8eaed;--muted:#8b93a1;--line:#262b34;--accent:#ff6a3d;--accent-soft:#3a2219;--chip:#222731;
+  --ok-soft:#173023;--ok:#6fdc9c;--warn-soft:#33290f;--warn:#f0c35a;--ko-soft:#3a1d1d;--ko:#ff8f8f;--blue:#6aa8ff;--blue-soft:#1a2740}}
+:root[data-theme="dark"]{--bg:#0f1115;--panel:#171a20;--panel-2:#1d2129;--ink:#e8eaed;--muted:#8b93a1;--line:#262b34;--accent:#ff6a3d;--accent-soft:#3a2219;--chip:#222731;
+  --ok-soft:#173023;--ok:#6fdc9c;--warn-soft:#33290f;--warn:#f0c35a;--ko-soft:#3a1d1d;--ko:#ff8f8f;--blue:#6aa8ff;--blue-soft:#1a2740}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:18px;margin:0;letter-spacing:.02em}h1 b{color:var(--accent)}
+.nav{display:flex;gap:4px;margin-left:8px;flex-wrap:wrap}.nav a{color:var(--muted);text-decoration:none;font-size:13px;padding:5px 10px;border-radius:8px}
+.nav a.on{background:var(--panel);color:var(--ink);border:1px solid var(--line)}.nav a:hover{color:var(--ink)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px;font-weight:600}
+.tag{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:99px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.warn{background:var(--warn-soft);color:var(--warn)}.tag.ko{background:var(--ko-soft);color:var(--ko)}
+.tag.a{background:var(--accent-soft);color:var(--accent)}.tag.b{background:var(--blue-soft);color:var(--blue)}
+.err{background:var(--ko-soft);color:var(--ko);padding:12px 14px;border-radius:10px;display:none;margin-bottom:12px}
+.muted{color:var(--muted)}.mono{font-family:var(--mono)}
+
+
+.filtres{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}@media (max-width:900px){.filtres{grid-template-columns:repeat(2,1fr)}}
+label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}
+input,select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:13px var(--sans)}
+.types{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.types label{display:inline-flex;gap:5px;align-items:center;font-size:12.5px;color:var(--ink);background:var(--panel-2);padding:4px 9px;border-radius:99px;margin:0;cursor:pointer}
+.types input{width:auto}
+.raccourcis{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.raccourcis button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:5px 11px;font:12.5px var(--sans);cursor:pointer}
+.raccourcis#analyses button{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.raccourcis button:hover{border-color:var(--accent);color:var(--accent)}
+.tots{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:120px}.kpi .l{font-size:11px;color:var(--muted)}.kpi .v{font:600 20px var(--mono)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media (max-width:900px){.grid{grid-template-columns:1fr}}
+svg text{fill:var(--muted);font:10.5px var(--sans)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+.tbl td{padding:6px;border-bottom:1px solid var(--line)}.tbl td.n,.tbl th.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+.tbl tbody.clic tr{cursor:pointer}.tbl tbody.clic tr:hover td{background:var(--panel-2)}
+.scroll{max-height:520px;overflow:auto}
+pre{background:var(--panel-2);border-radius:8px;padding:10px;font:11.5px/1.5 var(--mono);white-space:pre-wrap;color:var(--muted);margin:8px 0 0}
+details summary{cursor:pointer;color:var(--muted);font-size:12px}
+.lien-guide{font-size:12.5px;font-weight:700;color:#2a1c00;background:#ffc233;text-decoration:none;border:1px solid #e9a800;border-radius:99px;padding:4px 12px;box-shadow:0 1px 3px rgba(233,168,0,.35)}
+.lien-guide:hover{background:#ffb000;color:#1a1100}
+.seg{display:inline-flex;background:var(--panel-2);border-radius:8px;padding:2px;gap:2px}.seg button{border:0;background:none;color:var(--muted);font:600 12px var(--sans);padding:5px 11px;border-radius:6px;cursor:pointer}.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.vol-sous{font-size:12px;color:var(--muted);margin:8px 0 0}
+:root{--bar-bg:#c9ced6}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bar-bg:#363c47}}
+:root[data-theme="dark"]{--bar-bg:#363c47}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}.card-h h2{margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>COCKPIT <b>RUNNING</b></h1><nav class="nav"><a href="/">Accueil</a><a href="/plans.html">Constructeur de plan</a><a href="/explorer.html" class=on>Data Analytique</a><a href="/hall.html">Hall of Fame</a><a href="/sante.html">Santé · Nutrition</a><a href="/reglages.html">Réglages</a></nav><a class="lien-guide" href="/guide.html" target="_blank" rel="noopener" title="Guide d'utilisation du cockpit (nouvel onglet)">User guide</a></header>
+  <div class="err" id="err"></div>
+  <section class="card" id="volume" style="margin-bottom:14px">
+    <div class="card-h"><h2 id="vol-titre">Volume</h2><span style="flex:1"></span>
+      <div class="seg" id="vol-seg"><button data-m="sem">Hebdo</button><button data-m="mois">Mensuel</button><button data-m="an">Annuel</button></div></div>
+    <div class="vol-sous">Kilomètres</div>
+    <svg id="chart-sem" viewBox="0 0 720 150" width="100%" role="img" aria-label="Volume en kilomètres"></svg>
+    <div class="vol-sous">Heures</div>
+    <svg id="chart-h" viewBox="0 0 720 110" width="100%" role="img" aria-label="Volume en heures"></svg>
+    <div class="muted" id="vol-note" style="font-size:12px;margin-top:6px"></div>
+  </section>
+  <div class="raccourcis" id="raccourcis"></div>
+  <div class="raccourcis" id="analyses"><span class="muted" style="font-size:12px;align-self:center">Analyses avancées :</span></div>
+  <section class="card" id="panneau" style="display:none;margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:10px"><h2 id="an-titre" style="margin:0">Analyse</h2><span style="flex:1"></span><button id="an-fermer" class="sec" style="border:1px solid var(--line);background:none;color:var(--muted);border-radius:8px;padding:4px 10px;cursor:pointer">× Fermer</button></div>
+    <p class="muted" id="an-expl" style="font-size:12.5px;margin:8px 0 10px"></p>
+    <svg id="an-chart" viewBox="0 0 900 220" width="100%" preserveAspectRatio="none"></svg>
+    <div class="scroll" style="margin-top:10px"><table class="tbl"><thead id="an-h"></thead><tbody id="an-b"></tbody></table></div>
+  </section>
+  <section class="card" id="filtres-masques" style="display:none">
+    <div class="filtres">
+      <div><label>Du</label><input id="debut" type="date"></div>
+      <div><label>Au</label><input id="fin" type="date"></div>
+      <div><label>Regrouper par</label><select id="grouper"><option value="semaine">semaine</option><option value="mois" selected>mois</option><option value="annee">année</option><option value="type">type de séance</option><option value="jour">jour de la semaine</option><option value="aucun">aucun (total)</option></select></div>
+      <div><label>Graphe</label><select id="mesure"><option value="km">km</option><option value="nb">nombre de sorties</option><option value="heures">heures</option><option value="allure_moy_s_km">allure moyenne</option><option value="fc_moy">FC moyenne</option><option value="min_sous_allure">minutes sous l'allure choisie</option></select></div>
+      <div><label>Distance min / max (km)</label><div style="display:flex;gap:6px"><input id="dist_min" placeholder="min"><input id="dist_max" placeholder="max"></div></div>
+      <div><label>Durée min / max (min)</label><div style="display:flex;gap:6px"><input id="duree_min" placeholder="min"><input id="duree_max" placeholder="max"></div></div>
+      <div><label>Allure moy. plus rapide que</label><input id="allure_max" placeholder="ex. 4'30"></div>
+      <div><label>Allure moy. plus lente que</label><input id="allure_min" placeholder="ex. 5'30"></div>
+      <div><label>FC moy min / max</label><div style="display:flex;gap:6px"><input id="fc_min" placeholder="min"><input id="fc_max" placeholder="max"></div></div>
+      <div><label>Temps passé plus vite que</label><input id="sous_allure" placeholder="ex. 4'00 ou 4'00, 4'30"></div>
+      <div><label>Nom contient</label><input id="texte" placeholder="ex. Nantes, RP"></div>
+      <div><label>Activités</label><select id="courses"><option value="1">course à pied</option><option value="0">toutes</option></select></div>
+      <div><label>Croiser par</label><select id="pivot"><option value="">rien</option><option value="type">type de séance (km)</option></select></div>
+    </div>
+    <div class="types" id="types"><span class="muted" style="font-size:12px">Types :</span></div>
+  </section>
+  <div class="tots" id="tots"></div>
+  <details class="card" id="gperso" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Graphique personnalisé (s'ouvre avec les raccourcis ci-dessus)</summary>
+    <h2 id="g-titre" style="margin-top:12px">Graphe</h2><svg id="chart" viewBox="0 0 640 240" width="100%" preserveAspectRatio="none"></svg>
+    <h2 id="pg-titre" style="margin-top:14px">Par mois</h2><div class="scroll"><table class="tbl"><thead id="gh"></thead><tbody id="gb"></tbody></table></div></details>
+  <section class="card" style="margin-top:14px"><h2>Dernières sorties</h2>
+    <div class="muted" style="font-size:12px;margin:-6px 0 8px">Les 20 plus récentes (course à pied), selon le raccourci choisi ci-dessus.</div>
+    <div class="scroll" style="max-height:none"><table class="tbl"><thead><tr><th>Date</th><th>Sortie</th><th>Type</th><th class="n">Distance</th><th class="n">Durée</th><th class="n">Allure</th><th class="n">FC</th></tr></thead><tbody id="ab" class="clic"></tbody></table></div>
+  </section>
+  <details style="margin-top:14px"><summary>Requête utilisée (lecture seule)</summary><pre id="sql"></pre></details>
+</div>
+<script>
+"use strict";
+const VERSION_API_ATTENDUE = 16;
+const $ = (id) => document.getElementById(id);
+(() => { try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch(e){} })();
+const TYPES = {ef:"EF", ef_active:"EF active", spe:"Allure spé", seuil:"Seuil", vma:"VMA", sl:"Sortie longue", course:"Course"};
+const JOURS = ["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
+const MOIS = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const fmtAllure = (s) => { if(!s) return "–"; const t=Math.round(s); return `${Math.floor(t/60)}'${String(t%60).padStart(2,"0")}`; };
+const fmtDuree = (s) => { if(!s) return "–"; s=Math.round(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h?`${h}h${String(m).padStart(2,"0")}`:`${m}'${String(s%60).padStart(2,"0")}`; };
+const parseAllure = (v) => { v=String(v||"").trim(); if (!v) return ""; const m=v.match(/^(\d+)\s*['':]\s*(\d{1,2})?/); return m ? String((+m[1])*60+(+(m[2]||0))) : v; };
+const ANNEE = new Date().getFullYear();
+const ANALYSES = [["records","Meilleurs efforts par année"],["decouplage","Découplage cardiaque (sorties longues)"],["charge","Charge aiguë / chronique"],["efficacite","Efficacité aérobie"]];
+const COULEURS = ["var(--accent)","var(--blue)","#1f9d55","#9a6b00","#8b5cf6"];
+async function ouvrirAnalyse(nom, libelle){
+  $("panneau").style.display="block"; $("an-titre").textContent=libelle+" · calcul en cours…"; $("an-expl").textContent=""; $("an-h").innerHTML=""; $("an-b").innerHTML=""; $("an-chart").innerHTML="";
+  $("panneau").scrollIntoView({behavior:"smooth"});
+  try {
+    const r=await fetch("/api/analyse?nom="+nom, {cache:"no-store"}); const d=await r.json(); if (d.erreur) throw new Error(d.erreur);
+    $("an-titre").textContent=d.titre; $("an-expl").textContent=d.explication; graphe(d.graphe); tableau(d);
+  } catch(e){ $("an-titre").textContent=libelle; $("an-expl").textContent="Erreur : "+e.message; }
+}
+function graphe(g){
+  const svg=$("an-chart"); svg.innerHTML=""; if (!g || !g.x.length) return;
+  const NS="http://www.w3.org/2000/svg", el=(t,a,x)=>{ const e=document.createElementNS(NS,t); for (const [k,v] of Object.entries(a)) e.setAttribute(k,v); if (x!=null) e.textContent=x; return e; };
+  const W=900,H=220,pl=50,pr=10,pt=12,pb=24, allure=g.series[0].unite==="allure";
+  const tous=g.series.flatMap(s=>s.valeurs).filter(v=>v!=null); if (!tous.length) return;
+  let lo=Math.min(...tous), hi=Math.max(...tous); const bandes=g.series[0].bandes||[];
+  for (const b of bandes){ lo=Math.min(lo,b); hi=Math.max(hi,b); }
+  const marge=(hi-lo)*0.08||1; lo-=marge; hi+=marge; if (!allure && lo>0 && g.series[0].unite!=="%") lo=Math.min(lo,0);
+  const sx=(i)=>pl+(g.x.length===1?0.5:i/(g.x.length-1))*(W-pl-pr);
+  const sy=(v)=> allure ? pt+(v-lo)/(hi-lo)*(H-pt-pb) : H-pb-(v-lo)/(hi-lo)*(H-pt-pb);
+  for (let k=0;k<=4;k++){ const v=lo+(hi-lo)*k/4; svg.append(el("line",{x1:pl,x2:W-pr,y1:sy(v),y2:sy(v),stroke:"var(--line)"})); svg.append(el("text",{x:pl-6,y:sy(v)+3.5,"text-anchor":"end"}, allure?fmtAllure(v):(Math.round(v*100)/100))); }
+  for (const b of bandes) svg.append(el("line",{x1:pl,x2:W-pr,y1:sy(b),y2:sy(b),stroke:"#d64545","stroke-dasharray":"4 4",opacity:.7}));
+  const pas=Math.ceil(g.x.length/12); g.x.forEach((x,i)=>{ if (i%pas===0) svg.append(el("text",{x:sx(i),y:H-6,"text-anchor":"middle"}, String(x).slice(0,7))); });
+  g.series.forEach((s,k)=>{
+    let d=""; s.valeurs.forEach((v,i)=>{ if (v==null) return; d+=(d?" L":"M")+sx(i)+","+sy(v); });
+    svg.append(el("path",{d,fill:"none",stroke:COULEURS[k%5],"stroke-width":2}));
+    s.valeurs.forEach((v,i)=>{ if (v==null) return; const c=el("circle",{cx:sx(i),cy:sy(v),r:3,fill:COULEURS[k%5]}); c.append(el("title",{},`${s.nom} · ${g.x[i]} : ${allure?fmtAllure(v):v}`)); svg.append(c); });
+    if (g.series.length>1) svg.append(el("text",{x:W-pr-4,y:pt+12+k*13,"text-anchor":"end",style:`fill:${COULEURS[k%5]};font-weight:600`}, s.nom));
+  });
+}
+function tableau(d){
+  const th=$("an-h"), tb=$("an-b"); th.innerHTML="<tr>"+d.colonnes.map((c,i)=>`<th${i?' class="n"':""}>${c}</th>`).join("")+"</tr>";
+  for (const l of d.lignes){
+    const tr=document.createElement("tr");
+    const lien = d.lien_col!=null ? l[d.lien_col] : null;
+    if (lien){ tr.style.cursor="pointer"; tr.onclick=()=>{ location.href="/sortie.html?id="+encodeURIComponent(lien); }; }
+    l.forEach((v,i)=>{
+      if (d.lien_col!=null && i===d.lien_col) return;
+      const td=document.createElement("td"); if (i) td.className="n";
+      if (d.type==="records" && i){ if (v){ const a=document.createElement("a"); a.href="/sortie.html?id="+encodeURIComponent(v.activity_id); a.style.color="var(--ink)"; a.style.textDecoration="none";
+          a.textContent=fmtDuree(v.temps_s); a.title=`${v.nom} · ${v.date} · ${fmtAllure(v.allure_s_km)}/km`; td.append(a); } else td.textContent="–"; }
+      else if (d.format && d.format[i]==="allure") td.textContent=fmtAllure(v);
+      else td.textContent = v ?? "–";
+      tr.append(td);
+    });
+    tb.append(tr);
+  }
+}
+const RACCOURCIS = [
+  ["Minutes sous 4'00/km", {grouper:"annee", sous_allure:"4'00", mesure:"min_sous_allure"}],
+  ["Minutes sous 4'00 / 4'30 / 5'00", {grouper:"annee", sous_allure:"4'00, 4'30, 5'00", mesure:"min_sous_allure"}],
+  ["10 km sous 50'", {dist_min:"9.9", dist_max:"10.5", duree_max:"50", grouper:"annee", mesure:"nb"}],
+  ["Km par type", {grouper:"annee", pivot:"type"}],
+  ["Seuil + VMA par année", {grouper:"annee", types:"seuil,vma"}],
+  ["Sorties de 25 km et plus", {dist_min:"25", grouper:"annee", mesure:"nb"}],
+  ["Volume par semaine, 6 derniers mois", {debut:new Date(Date.now()-182*864e5).toISOString().slice(0,10), grouper:"semaine"}],
+  ["Jour de la semaine préféré", {grouper:"jour", mesure:"nb"}],
+  ["EF : allure par mois", {types:"ef", grouper:"mois", mesure:"allure_moy_s_km", debut:`${ANNEE-1}-01-01`}],
+  ["EF : FC par mois", {types:"ef", grouper:"mois", mesure:"fc_moy", debut:`${ANNEE-1}-01-01`}],
+  ["Mes compétitions", {types:"course", grouper:"annee", mesure:"nb"}],
+  ["Seuil : km par mois", {types:"seuil", grouper:"mois", debut:`${ANNEE-1}-01-01`}],
+  ["Volume par mois, 3 ans", {grouper:"mois", debut:`${ANNEE-2}-01-01`}],
+  ["Sorties rapides (moy. < 4'40)", {allure_max:"4'40", grouper:"annee", mesure:"nb"}],
+];
+const CHAMPS = ["debut","fin","grouper","mesure","dist_min","dist_max","duree_min","duree_max","allure_max","allure_min","fc_min","fc_max","sous_allure","texte","courses","pivot"];
+let D = null, minuteur = null;
+function lib(cle, grouper){
+  if (grouper==="mois"){ const [a,m]=String(cle).split("-"); return `${MOIS[+m-1]} ${a.slice(2)}`; }
+  if (grouper==="semaine"){ const d=new Date(cle); return `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}`; }
+  if (grouper==="type") return TYPES[cle] || cle || "–";
+  if (grouper==="jour") return JOURS[cle];
+  return String(cle);
+}
+function params(){
+  const u=new URLSearchParams();
+  for (const k of CHAMPS){ let v=$(k).value; if (["allure_max","allure_min"].includes(k)) v=parseAllure(v);
+    if (k==="sous_allure") v=v.split(",").map(x=>parseAllure(x.trim())).filter(x=>x).join(",");
+    if (v!=="" && k!=="mesure") u.set(k,v); }
+  const t=[...document.querySelectorAll("#types input:checked")].map(i=>i.value); if (t.length) u.set("types", t.join(","));
+  return u;
+}
+function appliquer(p){
+  for (const k of CHAMPS) $(k).value = k==="grouper" ? "mois" : k==="mesure" ? "km" : k==="courses" ? "1" : "";
+  if (p.pivot && !p.mesure) p = {...p, mesure:"km"};
+  for (const i of document.querySelectorAll("#types input")) i.checked=false;
+  for (const [k,v] of Object.entries(p)){ if (k==="types") for (const t of v.split(",")) { const i=document.querySelector(`#types input[value="${t}"]`); if (i) i.checked=true; } else $(k).value=v; }
+  $("gperso").open = true;
+  charger();
+}
+const TYPE_COUL = {ef:"#6b85b0", ef_active:"#8aa2c6", spe:"#c58b2d", seuil:"var(--accent)", vma:"#b4442a", sl:"#1f9d55", course:"#7b4fc9"};
+const libSeuil = (s) => `< ${fmtAllure(s)}`;
+function chart(){
+  const svg=$("chart"); svg.innerHTML=""; const m=$("mesure").value, g=$("grouper").value;
+  const NS="http://www.w3.org/2000/svg", el=(t,a,x)=>{ const e=document.createElementNS(NS,t); for (const [k,v] of Object.entries(a)) e.setAttribute(k,v); if (x!=null) e.textContent=x; return e; };
+  const L=D.groupes.slice(-40), W=640, H=240, pl=44, pb=24, pt=14, n=L.length;
+  const multi = m==="min_sous_allure" && D.seuils && D.seuils.length>1, pivot = !!D.pivot && m==="km";
+  $("g-titre").textContent = pivot ? "Km par type de séance" + (g!=="aucun" ? " et par " + $("grouper").selectedOptions[0].textContent : "")
+    : $("mesure").selectedOptions[0].textContent + ($("grouper").value!=="aucun" ? " par " + $("grouper").selectedOptions[0].textContent : "");
+  if (!n){ svg.append(el("text",{x:W/2,y:H/2,"text-anchor":"middle"},"Aucune sortie pour ces filtres")); return; }
+  const allure = m==="allure_moy_s_km";
+  const serieVals = multi ? L.map(x=>Math.max(...(x.min_sous||[0]))) : L.map(x=>x[m]??0);
+  const lo = allure ? Math.min(...serieVals.filter(v=>v))-10 : 0, hi = Math.max(...serieVals)||1;
+  const y=(v)=> allure ? pt+(v-lo)/((hi-lo)||1)*(H-pb-pt) : H-pb-(v/hi)*(H-pb-pt);
+  for (let k=0;k<=4;k++){ const v=lo+(hi-lo)*k/4; svg.append(el("line",{x1:pl,x2:W,y1:y(v),y2:y(v),stroke:"var(--line)"})); svg.append(el("text",{x:pl-6,y:y(v)+3.5,"text-anchor":"end"}, allure?fmtAllure(v):Math.round(v))); }
+  const bw=(W-pl)/n;
+  L.forEach((x,i)=>{
+    const X=pl+i*bw+bw*.15, w=bw*.7;
+    if (pivot){
+      let base=H-pb;
+      for (const c of D.pivot.colonnes){ const v=D.pivot.cellules[`${x.cle}|${c}`]||0; if (!v) continue; const h=(v/hi)*(H-pb-pt);
+        const r=el("rect",{x:X,y:base-h,width:w,height:h,fill:TYPE_COUL[c]||"var(--muted)"}); r.append(el("title",{},`${lib(x.cle,g)} · ${TYPES[c]||c} : ${v} km`)); svg.append(r); base-=h; }
+    } else if (multi){
+      const k=D.seuils.length, sw=w/k;
+      (x.min_sous||[]).forEach((v,j)=>{ const r=el("rect",{x:X+j*sw,y:y(v),width:Math.max(sw-1,1),height:Math.max(H-pb-y(v), v?1:0),fill:"var(--accent)",opacity:String(1-j*0.28)});
+        r.append(el("title",{},`${lib(x.cle,g)} · ${libSeuil(D.seuils[j])} : ${v} min`)); svg.append(r); });
+    } else {
+      const v=x[m]??0, r=el("rect",{x:X,y:y(v),width:w,height:Math.max(H-pb-y(v), v?1:0),rx:2,fill:"var(--accent)",opacity:.85});
+      r.append(el("title",{}, `${lib(x.cle,g)} : ${allure?fmtAllure(v):v}`)); svg.append(r);
+    }
+    if (n<=24) svg.append(el("text",{x:X+w/2,y:H-7,"text-anchor":"middle"}, lib(x.cle,g)));
+  });
+  if (pivot || multi){
+    const items = pivot ? D.pivot.colonnes.map(c=>[TYPES[c]||c, TYPE_COUL[c]||"var(--muted)", 1]) : D.seuils.map((s,j)=>[libSeuil(s), "var(--accent)", 1-j*0.28]);
+    items.forEach((it,j)=>{ svg.append(el("rect",{x:pl+8+j*92,y:2,width:10,height:10,fill:it[1],opacity:String(it[2])})); svg.append(el("text",{x:pl+22+j*92,y:11},it[0])); });
+  }
+}
+function tables(){
+  const g=$("grouper").value, seuils=D.seuils||[], pivot=D.pivot;
+  let h=`<tr><th>Groupe</th><th class="n">Sorties</th><th class="n">Km</th>`;
+  if (pivot) h += pivot.colonnes.map(c=>`<th class="n">${TYPES[c]||c}</th>`).join("");
+  else h += `<th class="n">Heures</th><th class="n">Allure</th><th class="n">FC</th>`;
+  h += seuils.map(s=>`<th class="n">Min ${libSeuil(s)}</th>`).join("") + "</tr>";
+  $("gh").innerHTML = h;
+  const gb=$("gb"); gb.innerHTML="";
+  for (const x of [...D.groupes].reverse()){ const tr=document.createElement("tr");
+    let cells=[lib(x.cle,g), x.nb, x.km];
+    if (pivot) cells = cells.concat(pivot.colonnes.map(c=>pivot.cellules[`${x.cle}|${c}`] ?? "–"));
+    else cells = cells.concat([x.heures, fmtAllure(x.allure_moy_s_km), x.fc_moy ?? "–"]);
+    cells = cells.concat(seuils.map((s,j)=>(x.min_sous||[])[j] ?? 0));
+    cells.forEach((c,i)=>{ const td=document.createElement("td"); if (i) td.className="n"; td.textContent=c ?? "–"; tr.append(td); }); gb.append(tr); }
+  const ab=$("ab"); ab.innerHTML="";
+  for (const a of D.activites.slice(0,20)){ const tr=document.createElement("tr"); tr.onclick=()=>{ location.href="/sortie.html?id="+encodeURIComponent(a.activity_id); };
+    const d=new Date(a.date_debut);
+    for (const [c,n] of [[d.toLocaleDateString("fr-FR"),0],[a.nom||"",0],[TYPES[a.type_seance]||a.type_seance||"–",0],[a.distance_m?(a.distance_m/1000).toFixed(2):"–",1],[fmtDuree(a.duree_s),1],[fmtAllure(a.allure_moy_s_km),1],[a.fc_moy?Math.round(a.fc_moy):"–",1]]){
+      const td=document.createElement("td"); if (n) td.className="n"; td.textContent=c; tr.append(td); }
+    ab.append(tr); }
+  $("pg-titre").textContent = "Par " + $("grouper").selectedOptions[0].textContent;
+  $("sql").textContent = D.requete;
+}
+function totaux(){
+  const t=$("tots"); t.innerHTML="";
+  const k=[["Sorties",D.total.nb],["Kilomètres",D.total.km.toLocaleString("fr-FR")],["Heures",D.total.heures]];
+  (D.seuils||[]).forEach((s,j)=>k.push([`Minutes plus vite que ${fmtAllure(s)}/km`, (D.total.min_sous||[])[j]]));
+  for (const [l,v] of k){ const d=document.createElement("div"); d.className="kpi"; const a=document.createElement("div"); a.className="l"; a.textContent=l; const b=document.createElement("div"); b.className="v"; b.textContent=v; d.append(a,b); t.append(d); }
+  if (D.sous_allure && D.sans_points){ const d=document.createElement("div"); d.className="muted"; d.style.cssText="font-size:12px;align-self:center"; d.textContent=`${D.sans_points} sortie(s) sans détail seconde par seconde, non comptées dans les minutes.`; t.append(d); }
+}
+
+/* ---------- Volume (Hebdo / Mensuel / Annuel) ---------- */
+const el = (tag, attrs={}, txt) => { const e=document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k,v] of Object.entries(attrs)) e.setAttribute(k,v); if (txt!=null) e.textContent=txt; return e; };
+let modeVolume = (() => { try { return localStorage.getItem("vol") || "sem"; } catch(e){ return "sem"; } })();
+let ACC = null;
+function tracerBarres(svg, H, vals, labs, tips, fmt, cible){
+  svg.innerHTML = "";
+  const W=720, pb=22, pt=16, pl=40, n=vals.length;
+  const max = Math.max(cible ? cible*1.15 : 0, ...vals) || 1;
+  const y = (v) => H - pb - (v/max)*(H-pb-pt);
+  const pas = [1,2,5,10,20,50,100,200,500,1000].find(p => max/p <= 4) || 1000;
+  for (let v=0; v<=max; v+=pas){
+    svg.append(el("line",{x1:pl,x2:W,y1:y(v),y2:y(v),stroke:"var(--line)","stroke-width":1}));
+    svg.append(el("text",{x:pl-6,y:y(v)+3.5,"text-anchor":"end"}, fmt(v)));
+  }
+  const bw = (W-pl)/n;
+  vals.forEach((v,i) => {
+    const x = pl + i*bw + bw*0.18, w = bw*0.64, cur = i===n-1, h = H-pb-y(v||0);
+    const r = el("rect",{x, y:y(v||0), width:w, height:Math.max(h, v?1:0), rx:3, fill: cur?"var(--accent)":"var(--bar-bg)", opacity: cur && modeVolume!=="sem" ? .75 : 1});
+    r.append(el("title",{}, tips[i])); svg.append(r);
+    if (v) svg.append(el("text",{x:x+w/2, y:y(v)-4, "text-anchor":"middle", style:"fill:var(--ink);font-family:var(--mono);font-size:10px"}, fmt(v)));
+    svg.append(el("text",{x:x+w/2, y:H-6, "text-anchor":"middle"}, labs[i]));
+  });
+  if (cible){
+    const yc = y(cible);
+    svg.append(el("line",{x1:pl,x2:W,y1:yc,y2:yc,stroke:"var(--accent)","stroke-dasharray":"5 4","stroke-width":1.2,opacity:.8}));
+    svg.append(el("text",{x:W-2,y:yc-5,"text-anchor":"end",style:"fill:var(--accent)"}, `cible ${cible}`));
+  }
+}
+function chartVolume(d){
+  let series, lab, titre, note = "", cible = null;
+  if (modeVolume === "mois"){
+    series = d.mois; titre = "Volume mensuel, 12 mois";
+    lab = (s) => { const [a,m] = s.mois.split("-"); return MOIS[+m-1] + (m==="01" ? ` ${a.slice(2)}` : ""); };
+    const tot = series.reduce((a,s)=>a+(s.km||0),0), th = series.reduce((a,s)=>a+(s.heures||0),0);
+    note = `12 mois glissants : ${Math.round(tot).toLocaleString("fr-FR")} km et ${Math.round(th)} h, moyenne ${Math.round(tot/12)} km/mois. Mois en cours partiel.`;
+  } else if (modeVolume === "an"){
+    series = d.annees; titre = "Volume annuel"; lab = (s) => s.annee;
+    note = `${d.annee.annee} en cours : ${d.annee.km.toLocaleString("fr-FR")} km, contre ${Math.round(d.annee.km_meme_date_an_passe).toLocaleString("fr-FR")} km à la même date l'an dernier.`;
+  } else {
+    series = d.semaines; titre = "Volume hebdomadaire, 12 semaines"; cible = d.cible_hebdo_km;
+    lab = (s) => { const dd = new Date(s.lundi); return `${String(dd.getDate()).padStart(2,"0")}/${String(dd.getMonth()+1).padStart(2,"0")}`; };
+    note = "Semaine du lundi au dimanche. Ligne pointillée : cible de croisière (kilomètres).";
+  }
+  const quand = (s) => modeVolume==="mois" ? s.mois : modeVolume==="an" ? s.annee : `semaine du ${s.lundi}`;
+  const labs = series.map(lab);
+  $("vol-titre").textContent = titre; $("vol-note").textContent = note;
+  for (const b of $("vol-seg").children) b.classList.toggle("on", b.dataset.m === modeVolume);
+  tracerBarres($("chart-sem"), 150, series.map(s=>s.km||0), labs, series.map(s=>`${quand(s)} : ${s.km} km, ${s.nb} sorties`), (v)=>Math.round(v).toLocaleString("fr-FR"), cible);
+  tracerBarres($("chart-h"), 110, series.map(s=>s.heures||0), labs, series.map(s=>`${quand(s)} : ${s.heures} h`), (v)=>(Math.round(v*10)/10).toLocaleString("fr-FR"), null);
+}
+async function chargerVolume(){
+  try {
+    const r=await fetch("/api/accueil", {cache:"no-store"}); ACC=await r.json(); if (ACC.erreur) throw new Error(ACC.erreur);
+    chartVolume(ACC);
+    for (const b of $("vol-seg").children) b.onclick = () => { modeVolume = b.dataset.m; try { localStorage.setItem("vol", modeVolume); } catch(e){} chartVolume(ACC); };
+  } catch(e){ $("err").textContent="Erreur : "+e.message; $("err").style.display="block"; }
+}
+async function charger(){
+  try {
+    if ($("mesure").value==="min_sous_allure" && !$("sous_allure").value) $("sous_allure").value="4'00";
+    if ($("pivot").value && $("mesure").value!=="km") $("mesure").value="km";
+    const r=await fetch("/api/explorer?"+params().toString(), {cache:"no-store"}); D=await r.json();
+    if (D.erreur) throw new Error(D.erreur);
+    if ((D.version_api||0) < VERSION_API_ATTENDUE) throw new Error("le serveur tourne sur une ancienne version du code. Arrête-le (Ctrl+C) et relance : python cockpit.py serve");
+    $("err").style.display="none"; totaux(); chart(); tables();
+  } catch(e){ $("err").textContent="Erreur : "+e.message; $("err").style.display="block"; }
+}
+for (const [n,l] of ANALYSES){ const b=document.createElement("button"); b.textContent=l; b.onclick=()=>ouvrirAnalyse(n,l); $("analyses").append(b); }
+$("an-fermer").onclick=()=>{ $("panneau").style.display="none"; };
+for (const [l,p] of RACCOURCIS){ const b=document.createElement("button"); b.textContent=l; b.onclick=()=>appliquer(p); $("raccourcis").append(b); }
+for (const [v,l] of Object.entries(TYPES)){ const lb=document.createElement("label"); const i=document.createElement("input"); i.type="checkbox"; i.value=v; i.onchange=charger; lb.append(i, document.createTextNode(l)); $("types").append(lb); }
+for (const k of CHAMPS) $(k).addEventListener(["grouper","mesure","courses","debut","fin","pivot"].includes(k)?"change":"input", ()=>{ clearTimeout(minuteur); minuteur=setTimeout(charger, 400); });
+$("debut").value = `${ANNEE}-01-01`; charger(); chargerVolume();
+</script>
+<script src="/suivi.js" defer></script>
+</body>
+</html>

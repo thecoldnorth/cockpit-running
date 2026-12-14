@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cockpit Running</title>
+<link rel="icon" type="image/svg+xml" href="/icone.svg">
+<link rel="apple-touch-icon" href="/icone-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#15181d">
+<script src="/dates.js"></script>
+<script src="/replanifier.js"></script>
+<script src="/seance-detail.js"></script>
+<style>
+:root{
+  --bg:#f4f5f7; --panel:#ffffff; --panel-2:#f0f2f5; --ink:#15181d; --muted:#6a717d; --line:#e2e5ea;
+  --accent:#e4572e; --accent-soft:#fbe3db; --ok:#1f9d55; --warn:#d99a00; --ko:#d64545;
+  --bar:#c9ced6; --bar-cur:#e4572e; --chip:#eef0f3;
+  --ok-soft:#e3f5ea; --warn-soft:#fff3d6; --ko-soft:#fde7e7; --blue:#2f6fd6; --blue-soft:#e3edfb;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1115; --panel:#171a20; --panel-2:#1d2129; --ink:#e8eaed; --muted:#8b93a1; --line:#262b34;
+    --accent:#ff6a3d; --accent-soft:#3a2219; --bar:#363c47; --bar-cur:#ff6a3d; --chip:#222731;
+    --ok-soft:#173023; --warn-soft:#33290f; --ko-soft:#3a1d1d; --blue:#6aa8ff; --blue-soft:#1a2740;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1115; --panel:#171a20; --panel-2:#1d2129; --ink:#e8eaed; --muted:#8b93a1; --line:#262b34;
+  --accent:#ff6a3d; --accent-soft:#3a2219; --bar:#363c47; --bar-cur:#ff6a3d; --chip:#222731;
+  --ok-soft:#173023; --warn-soft:#33290f; --ko-soft:#3a1d1d; --blue:#6aa8ff; --blue-soft:#1a2740;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:18px;margin:0;letter-spacing:.02em}
+h1 b{color:var(--accent)}
+.spacer{flex:1}
+.voyant{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:12.5px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.dot.ok{background:var(--ok)} .dot.ko{background:var(--ko)} .dot.warn{background:var(--warn)}
+.annee{font-size:12.5px;color:var(--muted)} .annee b{color:var(--ink);font-family:var(--mono)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px;font-weight:600}
+.c4{grid-column:span 4}.c8{grid-column:span 8}.c12{grid-column:span 12}.c5{grid-column:span 5}.c7{grid-column:span 7}
+@media (max-width:900px){.c4,.c8,.c5,.c7{grid-column:span 12}}
+.big{font:600 40px/1 var(--mono);letter-spacing:-.02em}
+.big small{font-size:15px;color:var(--muted);font-weight:500;margin-left:4px}
+.sub{color:var(--muted);font-size:12.5px;margin-top:6px}
+.prog{height:8px;border-radius:99px;background:var(--panel-2);overflow:hidden;margin-top:14px}
+.prog i{display:block;height:100%;background:var(--accent);border-radius:99px}
+svg text{fill:var(--muted);font:10.5px var(--sans)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:600px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--panel-2);border-radius:10px;padding:10px 12px}
+.kpi .l{font-size:11.5px;color:var(--muted)}
+.kpi .v{font:600 20px/1.2 var(--mono);margin-top:2px}
+.kpi .v small{font-size:11px;color:var(--muted);font-weight:500}
+.kpi .t{font-size:11px;margin-top:2px}
+.kpi svg{display:block;margin-top:6px;width:100%;height:28px}
+.tag{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:99px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.tag.s{background:var(--accent-soft);color:var(--accent)}
+.tag.low{background:#fde7e7;color:#b33}.tag.bal{background:#e3f5ea;color:#1b7a43}.tag.unb{background:#fff3d6;color:#9a6b00}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tag.low{background:#3a1d1d;color:#ff8f8f}
+ :root:not([data-theme="light"]) .tag.bal{background:#173023;color:#6fdc9c}:root:not([data-theme="light"]) .tag.unb{background:#33290f;color:#f0c35a}}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;text-align:left;padding:8px 8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.n,.tbl th.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+.tbl td.date{white-space:nowrap;color:var(--muted);font-size:12.5px}
+.tbl td.nom{max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbl tr.autre td{color:var(--muted)}
+.tbl tbody tr{cursor:pointer}.tbl tbody tr:hover td{background:var(--panel-2)}
+.scroll{overflow-x:auto;margin:0 -4px}
+.vide{color:var(--muted);font-size:13px;padding:8px 0}
+.err{background:var(--accent-soft);color:var(--accent);padding:12px 14px;border-radius:10px;margin-bottom:14px;display:none}
+.seg{display:inline-flex;background:var(--panel-2);border-radius:8px;padding:2px;gap:2px}
+.seg button{border:0;background:none;color:var(--muted);font:600 11.5px var(--sans);padding:4px 10px;border-radius:6px;cursor:pointer}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+/* Prédicteur de course : 4 couleurs de séries validées (clair sur #fff, sombre sur #171a20), forme de repère différente par distance */
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}.card-h h2{margin:0}.card-h .spacer{flex:1}
+.vol-note{font-size:12px;color:var(--muted);margin-top:4px;min-height:16px}
+.forme{display:block}
+.feu{width:54px;height:54px;border-radius:50%;box-shadow:inset 0 0 0 4px rgba(255,255,255,.35)}
+.feu.vert{background:#1f9d55}.feu.orange{background:#e0a100}.feu.rouge{background:#d64545}.feu.gris{background:var(--bar)}
+.forme .t{font-weight:700;font-size:15px}.forme .c{font-size:13px;margin-top:3px}
+.f-tete{display:flex;align-items:center;gap:12px}
+.feu.petit{width:34px;height:34px;flex:none}
+.f-score{margin:12px 0 4px}
+.f-score .cases{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
+.f-score .cases span{height:12px;border-radius:3px;opacity:.22}
+.f-score .cases span.on{opacity:1}
+.f-score .cases .z0{background:var(--ok)}.f-score .cases .z1{background:var(--warn)}.f-score .cases .z2{background:var(--ko)}
+.f-score .leg{display:grid;grid-template-columns:1fr 2fr 6fr;gap:3px;font-size:11px;color:var(--muted);margin-top:3px}
+.jg{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:14px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--line);font-size:12px}
+.jg .n{font-size:13px;line-height:15px;font-weight:500;color:var(--ink)}
+.jg .ex{display:flex;align-items:baseline;gap:6px;white-space:nowrap;color:var(--muted);line-height:14px}
+.jg .ex .v{font-variant-numeric:tabular-nums}
+.jg .ex .tx{font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.jg .pt{font-size:10.5px;font-weight:700;border-radius:99px;padding:0 6px}
+.jg .pt.p1{background:var(--warn);color:#fff}.jg .pt.p2{background:var(--ko);color:#fff}
+.jg .cv{display:block;width:100%;height:34px}
+.barre{position:relative;height:6px;border-radius:99px;overflow:visible;background:var(--chip);margin:4px 0 3px}
+.barre .z{position:absolute;top:0;bottom:0;opacity:.28}
+.barre .z.z0{background:var(--ok)}.barre .z.z1{background:var(--warn)}.barre .z.z2{background:var(--ko)}
+.barre .z:first-child{border-radius:99px 0 0 99px}.barre .z:last-child{border-radius:0 99px 99px 0}
+.barre .ref{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55}
+.barre .pt-v{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.barre .pt-v.z0{background:var(--ok)}.barre .pt-v.z1{background:var(--warn)}.barre .pt-v.z2{background:var(--ko)}
+.barre.evt{background:var(--ko);opacity:.85}
+@media (max-width:600px){.jg{grid-template-columns:1fr}}
+.det{margin-top:12px}.det summary{cursor:pointer;color:var(--muted);font-size:12px;margin-bottom:8px}
+.lien-guide{font-size:12.5px;font-weight:700;color:#2a1c00;background:#ffc233;text-decoration:none;border:1px solid #e9a800;border-radius:99px;padding:4px 12px;box-shadow:0 1px 3px rgba(233,168,0,.35)}
+.lien-guide:hover{background:#ffb000;color:#1a1100}
+button.theme{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:5px 9px;cursor:pointer;font-size:12px}
+.nav{display:flex;gap:4px;margin-left:8px}.nav a{color:var(--muted);text-decoration:none;font-size:13px;padding:5px 10px;border-radius:8px}
+.nav a.on{background:var(--panel);color:var(--ink);border:1px solid var(--line)}.nav a:hover{color:var(--ink)}
+/* ---------- Coach ---------- */
+.coach{display:flex;flex-direction:column;gap:10px;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent-soft) inset}
+.coach .card-h{margin-bottom:0}
+.coach-av{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font:700 13px var(--sans);flex:none}
+.coach .card-h h2{margin:0;color:var(--ink);font-size:13px}
+.coach-etat{font-size:12px;color:var(--muted)}
+.coach-fil{display:flex;flex-direction:column;gap:10px;max-height:min(72vh, 860px);min-height:220px;overflow-y:auto;padding:4px 2px}
+.bulle{max-width:88%;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.5;overflow-wrap:anywhere}
+.bulle.coach-b{align-self:flex-start;background:var(--panel-2);border-top-left-radius:3px}
+.bulle.moi{align-self:flex-end;background:var(--accent-soft);border-top-right-radius:3px}
+.bulle p{margin:0 0 6px}.bulle p:last-child{margin-bottom:0}
+.bulle ul{margin:4px 0 6px;padding-left:18px}.bulle li{margin:2px 0}
+.bulle-tbl{overflow-x:auto;margin:4px 0 8px}.bulle-tbl table{border-collapse:collapse;font-size:12.5px}.bulle-tbl th,.bulle-tbl td{padding:4px 10px 4px 0;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}.bulle-tbl th{color:var(--muted);font-weight:600}
+.bulle .quand{display:block;font-size:10.5px;color:var(--muted);margin-top:6px}
+.debrief-h{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;font-size:12px}
+.debrief-h a{color:var(--accent);text-decoration:none;font-weight:600}
+.debrief-h .lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.prop{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 10px;margin-top:8px;font-size:12.5px}
+.prop b{display:block;margin-bottom:2px}
+.prop .act{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.prop button{font:600 12px var(--sans);border-radius:8px;padding:5px 10px;cursor:pointer;border:1px solid var(--line);background:var(--panel-2);color:var(--ink)}
+.prop button.oui{background:var(--accent);border-color:var(--accent);color:#fff}
+.prop .statut{display:inline-block;margin-top:8px;font-size:11.5px;color:var(--muted)}
+.prop .statut.ok{color:var(--ok)}
+.reflexion{align-self:flex-start;color:var(--muted);font-size:12.5px;display:flex;gap:8px;align-items:center}
+.points-r{display:inline-flex;gap:3px}.points-r i{width:5px;height:5px;border-radius:50%;background:var(--muted);animation:rebond 1s infinite}
+.points-r i:nth-child(2){animation-delay:.15s}.points-r i:nth-child(3){animation-delay:.3s}
+@keyframes rebond{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@media (prefers-reduced-motion: reduce){.points-r i{animation:none;opacity:.6}.coach-fil{scroll-behavior:auto}}
+.coach-vide{color:var(--muted);font-size:13px;padding:8px 2px}
+.coach-err{align-self:flex-start;color:var(--ko);font-size:12.5px}
+.coach-err button{margin-left:8px;font:600 12px var(--sans);border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:7px;padding:3px 8px;cursor:pointer}
+.coach-raccourcis{display:flex;gap:6px;flex-wrap:wrap}
+.coach-raccourcis button{font:12px var(--sans);border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:99px;padding:4px 10px;cursor:pointer}
+.coach-raccourcis button:hover{color:var(--accent);border-color:var(--accent)}
+.coach-ligne{display:flex;gap:8px;align-items:flex-end;margin-top:8px}
+.coach-ligne textarea{flex:1;min-width:0;resize:vertical;min-height:42px;max-height:180px;font:13.5px/1.45 var(--sans);color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.coach-ligne textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.coach-ligne button{font:600 13px var(--sans);background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 14px;cursor:pointer}
+.coach-ligne button:disabled{opacity:.5;cursor:default}
+.sous-titre{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 0 6px;font-weight:600}
+.coach .bulle{max-width:min(88%, 980px)}
+#plan-actif{scroll-margin-top:14px}
+#plan-actif .tag.ok{background:var(--ok-soft);color:var(--ok)}#plan-actif .tag.warn{background:var(--warn-soft);color:var(--warn)}#plan-actif .tag.ko{background:var(--ko-soft);color:var(--ko)}
+#plan-actif .tag.a{background:var(--accent-soft);color:var(--accent)}#plan-actif .tag.b{background:var(--blue-soft);color:var(--blue)}
+#plan-actif .card{margin-top:14px}#plan-actif .card:first-child{margin-top:0}
+#plan-actif .obj{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+#plan-actif .obj .big{font:600 26px var(--mono)}#plan-actif .obj .sub{color:var(--muted);font-size:13px}
+#plan-actif .kpis{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+#plan-actif .kpi{min-width:110px;padding:8px 12px}#plan-actif .kpi .v{font:600 18px var(--mono)}
+#plan-actif .bandeau{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+#plan-actif .pl{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 13px;cursor:pointer;text-align:left;color:var(--ink);font:13px var(--sans)}
+#plan-actif .pl.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+#plan-actif .pl .n{font-weight:700}#plan-actif .pl .d{font-size:11.5px;color:var(--muted);margin-top:2px}#plan-actif .pl .tag{margin-top:6px}
+#plan-actif .sem-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#plan-actif .sem-h .t{font-weight:700;font-size:15px}#plan-actif .sem-h .o{color:var(--muted);font-size:13px;flex-basis:100%}
+#plan-actif .sem.cur{border-color:var(--accent)}
+#plan-actif .sem{scroll-margin-top:14px}
+#plan-actif button.kpi{border:1px solid var(--accent);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+#plan-actif button.kpi .v{color:var(--accent)}#plan-actif button.kpi:hover{background:var(--accent-soft)}
+#plan-actif .jours{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+@media (max-width:900px){#plan-actif .jours{grid-template-columns:1fr}}
+#plan-actif .j{background:var(--panel-2);border-radius:10px;padding:9px 10px;min-height:86px;font-size:12.5px}
+#plan-actif .j.vide{opacity:.45}#plan-actif .j .d{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+#plan-actif .j .ti{font-weight:600;margin:4px 0;line-height:1.3}
+#plan-actif .j .li{font:11px/1.5 var(--mono);color:var(--muted)}
+#plan-actif .j .but{font-size:11.5px;color:var(--muted);margin-top:4px;font-style:italic}
+#plan-actif .j.course{background:var(--accent-soft)}
+#plan-actif .j .re{margin-top:6px;font-size:11.5px}#plan-actif .j .re a{color:var(--ok);text-decoration:none}
+#plan-actif button.go,#pa-modal button.go{background:var(--accent);color:#fff;border:0;border-radius:9px;padding:7px 13px;font:600 12.5px var(--sans);cursor:pointer;margin-left:auto}
+#plan-actif button.go:disabled,#pa-modal button.go:disabled{opacity:.4;cursor:not-allowed}
+#plan-actif .ba{margin-top:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:8px;padding:5px 11px;font:600 12px var(--sans);cursor:pointer}#plan-actif .ba:hover{border-color:var(--accent)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;padding:40px 12px;overflow:auto;z-index:9}
+.modal .box{background:var(--panel);border-radius:14px;max-width:640px;width:100%;padding:18px;border:1px solid var(--line)}
+.modal .ap{border-top:1px solid var(--line);padding:10px 0}.modal .ap .t{font-weight:600}.modal .ap .li{font:12px/1.7 var(--mono);color:var(--muted)}
+.modal .gf{padding:6px 10px;border-radius:8px;font-size:12.5px;margin-top:5px}.modal .gf.info{background:var(--panel-2);color:var(--muted)}.modal .gf.alerte{background:var(--warn-soft);color:var(--warn)}.modal .gf.bloquant{background:var(--ko-soft);color:var(--ko)}
+.modal .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+.modal button.sec{background:none;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 13px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>COCKPIT <b>RUNNING</b></h1>
+    <nav class="nav"><a href="/" class=on>Accueil</a><a href="/plans.html">Constructeur de plan</a><a href="/explorer.html">Data Analytique</a><a href="/hall.html">Hall of Fame</a><a href="/sante.html">Santé · Nutrition</a><a href="/reglages.html">Réglages</a></nav>
+    <span class="annee" id="annee"></span>
+    <a class="lien-guide" href="/guide.html" target="_blank" rel="noopener" title="Guide d'utilisation du cockpit (nouvel onglet)">User guide</a>
+    <span class="spacer"></span>
+    <span class="voyant" id="voyant" title=""><span class="dot" id="dot"></span><span id="voyant-txt">Synchro…</span></span>
+    <button class="theme" id="btn-sync" title="Récupérer maintenant les nouvelles sorties, le sommeil et la santé depuis Garmin">⟳ Synchroniser</button>
+    <button class="theme" id="theme" title="Basculer clair / sombre">◐</button>
+  </header>
+  <div class="err" id="err"></div>
+
+  <div class="grid">
+    <section class="card c12 coach" data-zone="Coach" aria-label="Ton coach">
+      <div class="card-h"><span class="coach-av" aria-hidden="true">C</span><h2>Ton coach</h2><span class="spacer"></span><span class="coach-etat" id="coach-etat"></span></div>
+      <div class="coach-fil" id="coach-fil" aria-live="polite"></div>
+      <form class="coach-saisie" id="coach-form" autocomplete="off">
+        <div class="coach-raccourcis" id="coach-raccourcis"></div>
+        <div class="coach-ligne">
+          <textarea id="coach-texte" rows="2" placeholder="Ton ressenti, une question, un doute… (Entrée pour envoyer, Maj+Entrée pour aller à la ligne)"></textarea>
+          <button type="submit" id="coach-envoyer">Envoyer</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card c7">
+      <h2>Forme du jour</h2>
+      <div class="forme" id="forme"></div>
+    </section>
+
+    <section class="card c5" data-zone="Semaines en cours et à venir">
+      <div class="card-h"><h2>Semaines en cours et à venir</h2><span class="spacer"></span><a href="#plan-actif" style="font-size:12px;color:var(--accent);text-decoration:none">Plan ↓</a></div>
+      <div class="big" id="sem-km">–</div>
+      <div class="sub" id="sem-sub"></div>
+      <div class="prog"><i id="sem-prog" style="width:0"></i></div>
+      <h3 class="sous-titre">Prochaines séances</h3>
+      <div id="prochaines"></div>
+    </section>
+
+    <section class="c12" id="plan-actif" data-zone="Plan actif" aria-label="Plan actif">
+      <div class="bandeau" id="pa-bandeau"></div>
+      <div id="pa-plans"></div>
+    </section>
+  </div>
+</div>
+
+<div class="modal" id="pa-modal"><div class="box">
+  <h2 id="pa-m-titre">Injecter la semaine</h2>
+  <div id="pa-m-corps"></div>
+  <div class="acts"><button class="sec" id="pa-m-annuler">Fermer</button><button class="go" id="pa-m-ok">Confirmer l'envoi vers Garmin</button></div>
+</div></div>
+<script src="/plan-actif.js"></script>
+<script>
+"use strict";
+const VERSION_API_ATTENDUE = 26;
+const verifierVersion = (d) => { if ((d.version_api || 0) < VERSION_API_ATTENDUE) throw new Error("le serveur tourne sur une ancienne version du code. Arrête-le (Ctrl+C) et relance : python cockpit.py serve"); };
+const $ = (id) => document.getElementById(id);
+const JOURS = ["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
+const LABELS_TE = {RECOVERY:"Récup", AEROBIC_BASE:"Fondamental", TEMPO:"Tempo",
+  LACTATE_THRESHOLD:"Seuil", VO2MAX:"VO2max", ANAEROBIC_CAPACITY:"Anaérobie", SPRINT:"Sprint"};
+const TYPES = {course:"Course", vma:"VMA", seuil:"Seuil", sl:"Sortie longue", spe:"Allure spé", ef:"EF", ef_active:"EF active"};
+const HRV = {LOW:["Basse","low"], UNBALANCED:["Déséquilibrée","unb"], BALANCED:["Équilibrée","bal"], POOR:["Faible","low"]};
+
+const fmtAllure = (s) => s ? `${Math.floor(s/60)}'${String(Math.round(s%60)).padStart(2,"0")}` : "–";
+const fmtDuree = (s) => { if(!s) return "–"; s=Math.round(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60;
+  return h ? `${h}h${String(m).padStart(2,"0")}` : `${m}'${String(x).padStart(2,"0")}`; };
+const fmtKm = (m) => m ? (m/1000).toFixed(m < 10000 ? 2 : 1) : "–";
+const fmtDate = (iso) => { const d = new Date(iso); return `${JOURS[d.getDay()]} ${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")} · ${iso.slice(11,16)}`; };
+const fmtMin = (m) => m == null ? "–" : `${Math.floor(m/60)}h${String(Math.round(m%60)).padStart(2,"0")}`;
+const el = (tag, attrs={}, txt) => { const e=document.createElementNS(tag==="svg"||["rect","line","text","polyline","circle","path"].includes(tag)?"http://www.w3.org/2000/svg":"http://www.w3.org/1999/xhtml", tag);
+  for (const [k,v] of Object.entries(attrs)) e.setAttribute(k,v); if (txt!=null) e.textContent=txt; return e; };
+
+function theme(){
+  const t = (()=>{ try { return localStorage.getItem("theme"); } catch(e){ return null; } })();
+  if (t) document.documentElement.dataset.theme = t;
+  $("theme").onclick = () => {
+    const sombre = matchMedia("(prefers-color-scheme: dark)").matches;
+    const cur = document.documentElement.dataset.theme || (sombre ? "dark" : "light");
+    const n = cur === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = n;
+    try { localStorage.setItem("theme", n); } catch(e) {}
+  };
+}
+
+function voyant(d){
+  // Pas d'alerte si la synchro auto n'est pas passée : on affiche seulement la dernière synchro réussie.
+  const dot = $("dot"), txt = $("voyant-txt"), ok = d.dernier_succes;
+  $("voyant").title = "Synchro automatique chaque matin à 9h. Si elle n'est pas passée, clique ⟳ Synchroniser.";
+  if (!ok){ txt.textContent = "Jamais synchronisé"; dot.className = "dot"; return; }
+  const dt = new Date(ok.replace(" ", "T")), auj = new Date(), hier = new Date(auj.getTime() - 864e5);
+  const meme = (a, b) => a.toDateString() === b.toDateString();
+  const hh = `${String(dt.getHours()).padStart(2,"0")}:${String(dt.getMinutes()).padStart(2,"0")}`;
+  const jour = meme(dt, auj) ? "aujourd'hui" : meme(dt, hier) ? "hier"
+             : `le ${String(dt.getDate()).padStart(2,"0")}/${String(dt.getMonth()+1).padStart(2,"0")}`;
+  txt.textContent = `Dernière synchro · ${jour} ${hh}`;
+  dot.className = meme(dt, auj) ? "dot ok" : "dot";
+}
+
+function semaine(d){
+  const s = d.semaine_courante, c = d.cible_hebdo_km;
+  $("sem-km").innerHTML = ""; $("sem-km").append(document.createTextNode((s.km||0).toFixed(1)));
+  const sm = document.createElement("small"); sm.textContent = `/ ${c} km`; $("sem-km").append(sm);
+  const auj = new Date(); const j = (auj.getDay()+6)%7 + 1;
+  $("sem-sub").textContent = `${s.nb} sortie${s.nb>1?"s":""} · ${s.heures||0} h · jour ${j}/7`;
+  $("sem-prog").style.width = Math.min(100, (s.km||0)/c*100) + "%";
+  $("annee").innerHTML = ""; $("annee").append(document.createTextNode(`${d.annee.annee} : `));
+  const b = document.createElement("b"); b.textContent = `${d.annee.km.toLocaleString("fr-FR")} km`; $("annee").append(b);
+  $("annee").append(document.createTextNode(` · ${d.annee.nb} sorties`));
+}
+
+const MOIS = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+function spark(vals, inverse){
+  const pts = vals.map((v,i)=>[i,v]).filter(p=>p[1]!=null);
+  const svg = el("svg",{viewBox:"0 0 100 28", preserveAspectRatio:"none"});
+  if (pts.length < 2) return svg;
+  const lo = Math.min(...pts.map(p=>p[1])), hi = Math.max(...pts.map(p=>p[1])), n = vals.length-1 || 1;
+  const sy = (v) => hi===lo ? 14 : 24 - (v-lo)/(hi-lo)*20;
+  svg.append(el("polyline",{points: pts.map(p=>`${p[0]/n*100},${sy(p[1])}`).join(" "), fill:"none", stroke:"var(--accent)", "stroke-width":1.6, "vector-effect":"non-scaling-stroke"}));
+  const last = pts[pts.length-1]; svg.append(el("circle",{cx:last[0]/n*100, cy:sy(last[1]), r:2.2, fill:"var(--accent)"}));
+  return svg;
+}
+
+function forme(d){
+  // Une barre par signal : zones 0 / 1 / 2 points, trait = ta référence, rond = valeur du jour.
+  // En tête, la jauge du score total montre où tombent vert (0-1), orange (2-3) et rouge (4+).
+  const f = d.forme, box = $("forme"); box.innerHTML = "";
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const tete = el("div", "f-tete");
+  tete.append(el("div", "feu petit " + f.couleur));
+  const tt = el("div"); tt.append(el("div", "t", f.titre), el("div", "c", f.conseil)); tete.append(tt);
+  box.append(tete);
+  if (f.score != null){
+    const sc = el("div", "f-score"), cases = el("div", "cases");
+    for (let k = 1; k <= 9; k++){ const z = k <= 1 ? 0 : k <= 3 ? 1 : 2;
+      cases.append(el("span", `z${z}` + (k <= f.score ? " on" : ""))); }
+    cases.title = `score de fatigue : ${f.score} point${f.score > 1 ? "s" : ""}`;
+    const leg = el("div", "leg"); leg.append(el("span", null, "0-1 vert"), el("span", null, "2-3 orange"), el("span", null, `4+ rouge · score du jour : ${f.score}`));
+    sc.append(cases, leg); box.append(sc);
+  }
+  const svgEl = (tag, at) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
+  const courbe = (t, unite, nom) => {
+    // 10 dernières nuits : bande grise = ta zone récente, pointillé vert = base saine, point = dernière mesure
+    const pts = t.serie.map((v, i) => [i, v]).filter(p => p[1] != null);
+    if (pts.length < 2) return null;
+    const W = 300, H = 34, P = 4;
+    const ext = [...pts.map(p => p[1]), ...(t.bande || []), ...(t.base != null ? [t.base] : [])];
+    const lo = Math.min(...ext) - 2, hi = Math.max(...ext) + 2;
+    const x = (i) => P + i * (W - 2 * P) / (t.serie.length - 1), y = (v) => H - P - (v - lo) / (hi - lo) * (H - 2 * P);
+    // couleur de chaque nuit : rouge = hors de ta zone du mauvais côté, vert = au niveau de ta base saine ou mieux, orange = entre les deux (FC de repos : haut = mauvais)
+    const haut = nom === "FC de repos";
+    const coul = (v) => {
+      if (t.bande && (haut ? v > t.bande[1] : v < t.bande[0])) return "var(--ko)";
+      if (t.base == null) return "var(--ok)";
+      return (haut ? v <= t.base : v >= t.base) ? "var(--ok)" : "var(--warn)";
+    };
+    const svg = svgEl("svg", {viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", class: "cv", role: "img"});
+    const d0 = t.dates[0].slice(8, 10) + "/" + t.dates[0].slice(5, 7);
+    svg.append(Object.assign(svgEl("title", {}), {textContent: `10 dernières nuits depuis le ${d0}. Bande grise : ta zone récente`
+      + (t.base != null ? `. Pointillé vert : base saine ${t.base}${unite} (centile 75 sur 90 nuits)` : "")}));
+    if (t.bande) svg.append(svgEl("rect", {x: P, y: y(t.bande[1]), width: W - 2 * P, height: Math.max(1, y(t.bande[0]) - y(t.bande[1])), rx: 3, fill: "var(--muted)", opacity: .18}));
+    if (t.base != null) svg.append(svgEl("line", {x1: P, x2: W - P, y1: y(t.base), y2: y(t.base), stroke: "var(--ok)", "stroke-width": 1, "stroke-dasharray": "4 3", "vector-effect": "non-scaling-stroke"}));
+    for (let k = 1; k < pts.length; k++){   // un segment par nuit, de la couleur de cette nuit (les nuits sans mesure sont enjambées)
+      svg.append(svgEl("line", {x1: x(pts[k-1][0]), y1: y(pts[k-1][1]), x2: x(pts[k][0]), y2: y(pts[k][1]), stroke: coul(pts[k][1]),
+        "stroke-width": 2, "stroke-linecap": "round", "vector-effect": "non-scaling-stroke"}));
+    }
+    const l = pts[pts.length - 1];   // point final : segment de longueur nulle à bout rond, il reste rond malgré l'étirement du dessin
+    svg.append(svgEl("line", {x1: x(l[0]), y1: y(l[1]), x2: x(l[0]) + .01, y2: y(l[1]), stroke: coul(l[1]), "stroke-width": 8, "stroke-linecap": "round", "vector-effect": "non-scaling-stroke"}));
+    return svg;
+  };
+  const UNITE = {"FC de repos": " bpm", "VFC nocturne": " ms", "Sommeil": "", "Body Battery": ""};
+  for (const s of f.signaux){
+    const row = el("div", "jg"), gauche = el("div"), t = s.tendance;
+    gauche.append(el("div", "n", s.nom));
+    const b = el("div", "barre"); const j = s.jauge;
+    if (j){
+      const pos = (v) => Math.max(0, Math.min(100, (v - j.min) / (j.max - j.min) * 100));
+      let zv = 0;
+      for (const [a, z_b, pts] of j.zones){
+        const z = el("div", `z z${pts}`); z.style.left = pos(a) + "%"; z.style.width = (pos(z_b) - pos(a)) + "%"; b.append(z);
+        if (j.val >= a && j.val < z_b) zv = pts;
+      }
+      if (j.val >= j.zones[j.zones.length-1][1]) zv = j.zones[j.zones.length-1][2];
+      if (j.val < j.zones[0][0]) zv = j.zones[0][2];
+      if (j.ref != null){ const r = el("div", "ref"); r.style.left = `calc(${pos(j.ref)}% - 1px)`; r.title = j.ref_txt; b.append(r); }
+      const v = el("div", `pt-v z${zv}`); v.style.left = pos(j.val) + "%"; v.title = s.valeur; b.append(v);
+    } else { b.classList.add("evt"); b.title = s.valeur; }
+    gauche.append(b);
+    const ex = el("div", "ex"), txt = s.points ? s.texte : (t && t.libelle ? t.libelle : s.texte);
+    ex.append(el("span", "v", s.court || s.valeur));
+    if (s.points) ex.append(el("span", `pt p${s.points}`, `+${s.points}`));
+    ex.append(el("span", "tx", txt));
+    gauche.append(ex);
+    row.append(gauche);
+    const c = t ? courbe(t, UNITE[s.nom] || "", s.nom) : null;
+    row.append(c || el("div"));
+    row.title = `${s.valeur} · ${s.texte}`;
+    box.append(row);
+  }
+}
+
+function prochaines(d){
+  const box=$("prochaines"); box.innerHTML="";
+  if (!d.prochaines.length){ const v=document.createElement("div"); v.className="vide"; v.textContent="Aucune séance prévue."; box.append(v); return; }
+  for (const x of d.prochaines){
+    const r=document.createElement("div"); r.style.cssText="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px";
+    const dt=new Date(x.date); const j=document.createElement("span"); j.style.cssText="width:74px;color:var(--muted);font-size:12px";
+    j.textContent=`${JOURS[dt.getDay()]} ${String(dt.getDate()).padStart(2,"0")}/${String(dt.getMonth()+1).padStart(2,"0")}`;
+    const t=document.createElement("span"); t.style.flex="1"; t.textContent=x.titre;
+    const s=document.createElement("span"); const fait=!!x.realise; s.className="tag"+(fait||x.statut==="envoyee"?" s":""); s.textContent=fait?"réalisée":x.statut==="envoyee"?"dans Garmin":"prévue";
+    r.append(j,t,s);
+    if (window.Replanifier && Replanifier.deplacable(x)) r.append(Replanifier.bouton(x, charger));
+    if (window.SeanceDetail) SeanceDetail.lier(r, x);
+    box.append(r);
+  }
+}
+
+async function charger(){
+  try {
+    const rep = await fetch("/api/accueil", {cache:"no-store"});
+    const d = await rep.json();
+    if (d.erreur) throw new Error(d.erreur);
+    verifierVersion(d);
+    voyant(d); semaine(d); forme(d); prochaines(d);
+    $("err").style.display = "none";
+  } catch(e){ $("err").textContent = "Erreur de chargement : " + e.message; $("err").style.display = "block"; }
+}
+$("btn-sync").onclick = async () => {
+  const b = $("btn-sync"); b.disabled = true; b.textContent = "⟳ en cours…";
+  try {
+    const r = await fetch("/api/synchroniser", {method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"});
+    const d = await r.json(); if (d.erreur) throw new Error(d.erreur);
+    for (let i = 0; i < 90; i++){
+      await new Promise(ok => setTimeout(ok, 4000));
+      const e = await (await fetch("/api/sync-etat", {cache:"no-store"})).json();
+      if (!e.en_cours) break;
+    }
+    await charger(); chargerCoach(); PlanActif.recharger();
+  } catch(e){ $("err").textContent = "Synchro impossible : " + e.message; $("err").style.display = "block"; }
+  b.disabled = false; b.textContent = "⟳ Synchroniser";
+};
+/* ---------- Coach ---------- */
+const COACH = { messages: [], occupe: false, debriefsLances: new Set() };
+const RACCOURCIS = ["Comment je récupère ?", "Fais-moi le point sur ma semaine", "Ma prochaine séance dure, on la garde ?"];
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function mdLeger(t){
+  // texte du coach -> HTML sûr : paragraphes, listes à tirets, **gras**
+  const blocs = esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").split(/\n{2,}/);
+  return blocs.map((b) => {
+    const lignes = b.split("\n");
+    if (lignes.length >= 2 && lignes.every((l) => /^\s*\|.*\|\s*$/.test(l))){
+      const cellules = (l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      const corps = lignes.filter((l) => !/^\s*\|[\s:|-]+\|\s*$/.test(l));
+      const [tete, ...rangs] = corps;
+      return '<div class="bulle-tbl"><table><thead><tr>' + cellules(tete).map((c) => "<th>" + c + "</th>").join("") + "</tr></thead><tbody>" +
+             rangs.map((r) => "<tr>" + cellules(r).map((c) => "<td>" + c + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
+    }
+    if (lignes.every((l) => /^\s*[-•]\s+/.test(l))) return "<ul>" + lignes.map((l) => "<li>" + l.replace(/^\s*[-•]\s+/, "") + "</li>").join("") + "</ul>";
+    let html = "", liste = [];
+    const vider = () => { if (liste.length){ html += "<ul>" + liste.map((x) => "<li>" + x + "</li>").join("") + "</ul>"; liste = []; } };
+    const texte = [];
+    for (const l of lignes){
+      if (/^\s*[-•]\s+/.test(l)){ if (texte.length){ html += "<p>" + texte.join("<br>") + "</p>"; texte.length = 0; } liste.push(l.replace(/^\s*[-•]\s+/, "")); }
+      else { vider(); texte.push(l); }
+    }
+    vider(); if (texte.length) html += "<p>" + texte.join("<br>") + "</p>";
+    return html;
+  }).join("");
+}
+const jjmm = (iso) => iso ? `${iso.slice(8,10)}/${iso.slice(5,7)}` : "";
+const hhmm = (iso) => iso ? iso.slice(11,16) : "";
+function quandTxt(iso){
+  if (!iso) return "";
+  const n = new Date(), auj = `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`, d = iso.slice(0,10);  // jour local, pas UTC
+  return (d === auj ? "aujourd'hui" : "le " + jjmm(iso)) + " à " + hhmm(iso);
+}
+function bulleCoach(m){
+  const b = document.createElement("div"); b.className = m.auteur === "coach" ? "bulle coach-b" : "bulle moi";
+  let html = "";
+  if (m.type === "debrief" && m.activity_id){
+    const km = m.distance_m ? (m.distance_m/1000).toFixed(1).replace(".", ",") + " km" : "";
+    const ress = [m.rpe ? `effort ${m.rpe}/10` : "", m.forme_ressentie ? `forme ${m.forme_ressentie}/5` : ""].filter(Boolean).join(" · ");
+    html += `<div class="debrief-h"><span class="lbl">Débrief</span><a href="/sortie.html?id=${encodeURIComponent(m.activity_id)}">${esc(m.nom || "Sortie")} · ${jjmm(m.date_debut)}${km ? " · " + km : ""} →</a>${ress ? `<span class="tag">${ress}</span>` : `<span class="tag">ressenti Garmin absent</span>`}</div>`;
+  }
+  if (m.type === "bilan") html += `<div class="debrief-h"><span class="lbl">Bilan de la semaine</span></div>`;
+  html += mdLeger(m.contenu);
+  b.innerHTML = html;
+  (m.propositions || []).forEach((p, i) => b.append(blocProposition(m, p, i)));
+  const q = document.createElement("span"); q.className = "quand"; q.textContent = quandTxt(m.horodatage); b.append(q);
+  return b;
+}
+const jourLong = (s) => s ? new Date(s + "T12:00:00").toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"}) : "–";
+const jourCourt = (s) => new Date(s + "T12:00:00").toLocaleDateString("fr-FR", {weekday:"short", day:"numeric", month:"short"});
+function blocProposition(m, p, i){
+  const d = document.createElement("div"); d.className = "prop";
+  const t = document.createElement("b"); t.textContent = "Proposition : " + p.titre; d.append(t);
+  if (p.detail){ const x = document.createElement("span"); x.textContent = p.detail; d.append(x); }
+  if (p.statut){
+    const st = document.createElement("span"); st.className = "statut" + (p.statut === "acceptee" ? " ok" : "");
+    const quand = quandTxt((p.decide_le||"").replace("T"," "));
+    st.textContent = p.statut !== "acceptee" ? `Refusée ${quand}.`
+      : p.appliquee === "replanifiee" ? `✓ Validée ${quand} et replanifiée au ${jourLong(p.date_appliquee)} (base et calendrier Garmin).`
+      : `✓ Validée ${quand}. À appliquer dans Plans (le coach ne modifie rien seul).`;
+    d.append(st);
+  } else {
+    const act = document.createElement("div"); act.className = "act";
+    const oui = document.createElement("button"); oui.type = "button"; oui.className = "oui"; oui.textContent = "Je valide";
+    const non = document.createElement("button"); non.type = "button"; non.textContent = "Je refuse";
+    oui.dataset.suivi = "Coach · valider une proposition"; non.dataset.suivi = "Coach · refuser une proposition";
+    const decider = async (decision) => {
+      oui.disabled = non.disabled = true;
+      try {
+        const r = await (await fetch("/api/coach/decision", {method:"POST", headers:{"Content-Type":"application/json"},
+          body: JSON.stringify({message_id: m.id, index: i, decision})})).json();
+        if (r.erreur) throw new Error(r.erreur);
+        m.propositions = r.propositions; d.replaceWith(blocProposition(m, m.propositions[i], i));
+      } catch(e){ oui.disabled = non.disabled = false; alerteCoach("Décision non enregistrée : " + e.message); }
+    };
+    oui.onclick = () => decider("acceptee"); non.onclick = () => decider("refusee");
+    // décalage proposé sur une séance encore déplaçable : valider = ouvrir Replanifier pré-rempli (rien ne bouge sans ta confirmation)
+    if (p.nouvelle_date && p.seance && window.Replanifier && Replanifier.deplacable(p.seance)){
+      oui.textContent = `Valider et replanifier au ${jourCourt(p.nouvelle_date)}`;
+      oui.dataset.suivi = "Coach · valider et replanifier";
+      oui.onclick = () => Replanifier.ouvrir(p.seance, (r) => {
+        m.propositions = r.propositions; d.replaceWith(blocProposition(m, m.propositions[i], i));
+        if (typeof charger === "function") charger();
+      }, {date: p.nouvelle_date, entete: "Proposition du coach", libelle: "Replanifier",
+          motif: ("proposition du coach : " + p.titre).slice(0, 300),
+          envoyer: async (date, motif) => {
+            const r = await (await fetch("/api/coach/replanifier", {method:"POST", headers:{"Content-Type":"application/json"},
+              body: JSON.stringify({message_id: m.id, index: i, date, motif})})).json();
+            if (r.erreur) throw new Error(r.erreur);
+            return r;
+          }});
+    }
+    act.append(oui, non); d.append(act);
+  }
+  return d;
+}
+function rendreCoach(forcerBas){
+  const fil = $("coach-fil");
+  // premier affichage ou lecteur déjà en bas (ou envoi d'un message) : on se pose sur la fin, instantanément.
+  // Sinon on garde la position, pour ne pas arracher quelqu'un qui relit plus haut.
+  const collee = forcerBas || !COACH.dejaRendu || (fil.scrollHeight - fil.scrollTop - fil.clientHeight < 40);
+  const haut = fil.scrollTop;
+  COACH.dejaRendu = true;
+  fil.innerHTML = "";
+  if (!COACH.messages.length && !COACH.occupe){
+    const v = document.createElement("div"); v.className = "coach-vide";
+    v.textContent = "Le coach débriefe chaque nouvelle course dès qu'elle arrive de Garmin, avec ton ressenti, ton plan et ta forme. Tu peux aussi lui écrire : un ressenti, un doute, une question.";
+    fil.append(v);
+  }
+  COACH.messages.forEach((m) => fil.append(bulleCoach(m)));
+  if (COACH.occupe){
+    const r = document.createElement("div"); r.className = "reflexion";
+    r.innerHTML = `<span class="points-r" aria-hidden="true"><i></i><i></i><i></i></span><span>${esc(COACH.occupe)}</span>`;
+    fil.append(r);
+  }
+  fil.scrollTop = collee ? fil.scrollHeight : haut;
+  $("coach-envoyer").disabled = !!COACH.occupe;
+}
+function alerteCoach(txt, relancer){
+  const e = document.createElement("div"); e.className = "coach-err"; e.textContent = txt;
+  if (relancer){ const b = document.createElement("button"); b.type = "button"; b.textContent = "Réessayer"; b.onclick = () => { e.remove(); relancer(); }; e.append(b); }
+  const fil = $("coach-fil"), collee = fil.scrollHeight - fil.scrollTop - fil.clientHeight < 40;
+  fil.append(e); if (collee) fil.scrollTop = fil.scrollHeight;
+}
+async function debriefer(x){
+  if (COACH.debriefsLances.has(x.activity_id)) return;
+  COACH.debriefsLances.add(x.activity_id);
+  COACH.occupe = `Le coach analyse ta sortie du ${jjmm(x.date_debut)} (${esc(x.nom)})… 20 à 60 s`; rendreCoach();
+  try {
+    const r = await (await fetch("/api/coach/debrief", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({activity_id: x.activity_id})})).json();
+    if (r.erreur) throw new Error(r.erreur);
+    if (!COACH.messages.some((m) => m.id === r.message.id)) COACH.messages.push(r.message);
+    COACH.occupe = false; rendreCoach();
+  } catch(e){
+    COACH.occupe = false; rendreCoach(); COACH.debriefsLances.delete(x.activity_id);
+    alerteCoach("Le coach n'a pas pu débriefer : " + e.message, () => debriefer(x));
+  }
+}
+let bilanLance = false;
+async function bilanSemaine(){
+  if (bilanLance) return; bilanLance = true;
+  COACH.occupe = "Le coach prépare le bilan de ta semaine… 20 à 60 s"; rendreCoach();
+  try {
+    const r = await (await fetch("/api/coach/bilan", {method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"})).json();
+    if (r.erreur) throw new Error(r.erreur);
+    COACH.messages.push(r.message); COACH.occupe = false; rendreCoach();
+  } catch(e){ COACH.occupe = false; rendreCoach(); bilanLance = false; alerteCoach("Bilan de la semaine indisponible : " + e.message, bilanSemaine); }
+}
+async function chargerCoach(){
+  try {
+    const d = await (await fetch("/api/coach", {cache:"no-store"})).json();
+    if (d.erreur) throw new Error(d.erreur);
+    if (d.coach_ia === false){ const c=document.querySelector("section.coach"); if (c) c.style.display="none"; return; }
+    COACH.messages = d.messages || []; rendreCoach();
+    for (const x of d.a_debriefer || []) await debriefer(x);
+    if (d.bilan_a_faire) await bilanSemaine();
+  } catch(e){ rendreCoach(); alerteCoach("Coach indisponible : " + e.message); }
+}
+async function envoyerCoach(texte){
+  texte = (texte || "").trim(); if (!texte || COACH.occupe) return;
+  $("coach-texte").value = "";
+  COACH.messages.push({id: -Date.now(), auteur: "athlete", type: "message", contenu: texte, horodatage: new Date().toISOString().slice(0,19).replace("T"," ")});
+  COACH.occupe = "Le coach réfléchit… 10 à 40 s"; rendreCoach(true);
+  try {
+    const r = await (await fetch("/api/coach/message", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({texte})})).json();
+    if (r.erreur) throw new Error(r.erreur);
+    COACH.messages = COACH.messages.filter((m) => m.id > 0).concat(r.messages);
+    COACH.occupe = false; rendreCoach();
+  } catch(e){
+    COACH.occupe = false; rendreCoach(); alerteCoach("Le coach n'a pas pu répondre : " + e.message, () => envoyerCoach(texte));
+  }
+}
+RACCOURCIS.forEach((t) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => envoyerCoach(t); $("coach-raccourcis").append(b); });
+$("coach-form").onsubmit = (e) => { e.preventDefault(); envoyerCoach($("coach-texte").value); };
+$("coach-texte").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); envoyerCoach($("coach-texte").value); } });
+
+
+theme(); charger(); chargerCoach(); PlanActif.monter({surChangement: charger});
+</script>
+<script src="/suivi.js" defer></script>
+</body>
+</html>

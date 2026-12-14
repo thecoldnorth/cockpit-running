@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hall of Fame · Cockpit</title>
+<link rel="icon" type="image/svg+xml" href="/icone.svg">
+<link rel="apple-touch-icon" href="/icone-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#15181d">
+<script src="/dates.js"></script>
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--panel-2:#f0f2f5;--ink:#15181d;--muted:#6a717d;--line:#e2e5ea;--accent:#e4572e;--accent-soft:#fbe3db;--chip:#eef0f3;
+  --ok:#1f9d55;--ok-soft:#e3f5ea;--warn:#9a6b00;--warn-soft:#fff3d6;--ko:#b33;--ko-soft:#fde7e7;--blue:#2f6fd6;--blue-soft:#e3edfb;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1115;--panel:#171a20;--panel-2:#1d2129;--ink:#e8eaed;--muted:#8b93a1;--line:#262b34;--accent:#ff6a3d;--accent-soft:#3a2219;--chip:#222731;
+  --ok-soft:#173023;--ok:#6fdc9c;--warn-soft:#33290f;--warn:#f0c35a;--ko-soft:#3a1d1d;--ko:#ff8f8f;--blue:#6aa8ff;--blue-soft:#1a2740}}
+:root[data-theme="dark"]{--bg:#0f1115;--panel:#171a20;--panel-2:#1d2129;--ink:#e8eaed;--muted:#8b93a1;--line:#262b34;--accent:#ff6a3d;--accent-soft:#3a2219;--chip:#222731;
+  --ok-soft:#173023;--ok:#6fdc9c;--warn-soft:#33290f;--warn:#f0c35a;--ko-soft:#3a1d1d;--ko:#ff8f8f;--blue:#6aa8ff;--blue-soft:#1a2740}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans)}
+:root{--or:#c98a00;--or-soft:#fff3d6;--officiel:#1f9d55;--montre:#a87400}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--or:#f0c35a;--or-soft:#33290f;--officiel:#6fdc9c;--montre:#f0c35a}}
+:root[data-theme="dark"]{--or:#f0c35a;--or-soft:#33290f;--officiel:#6fdc9c;--montre:#f0c35a}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:18px;margin:0;letter-spacing:.02em}h1 b{color:var(--accent)}
+.nav{display:flex;gap:4px;margin-left:8px;flex-wrap:wrap}.nav a{color:var(--muted);text-decoration:none;font-size:13px;padding:5px 10px;border-radius:8px}
+.nav a.on{background:var(--panel);color:var(--ink);border:1px solid var(--line)}.nav a:hover{color:var(--ink)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px;font-weight:600}
+.err{background:var(--ko-soft);color:var(--ko);padding:12px 14px;border-radius:10px;display:none;margin-bottom:12px}
+.muted{color:var(--muted)}
+.tag{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:99px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.tag.or{background:var(--or-soft);color:var(--or)}.tag.a{background:var(--accent-soft);color:var(--accent)}.tag.b{background:var(--blue-soft);color:var(--blue)}.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.chiffres{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.chiffre{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}.chiffre .l{font-size:11px;color:var(--muted)}.chiffre .v{font:600 18px var(--mono)}
+.majors{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.majors span{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.majors span.fait{background:var(--accent-soft);border-color:transparent;color:var(--accent);font-weight:600}
+.frise-scroll{overflow-x:auto;padding-bottom:6px}
+.frise{position:relative;min-width:860px;height:330px;--axe:165px}
+.frise .axe{position:absolute;left:0;right:0;top:calc(var(--axe) - 2px);height:4px;border-radius:2px;background:var(--muted)}
+.frise .an{position:absolute;top:calc(var(--axe) - 9px);width:2px;height:18px;background:var(--muted)}
+.frise .an span{position:absolute;top:20px;left:5px;font:600 12.5px var(--mono);color:var(--ink)}
+.repere{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);font:inherit}
+.repere:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.repere .lbl{font-size:12px;font-weight:600;white-space:nowrap;line-height:1.2}
+.repere .ch{font:600 11.5px var(--mono);color:var(--montre);white-space:nowrap}.repere .ch.officiel{color:var(--officiel)}.repere.avenir .ch{color:var(--muted);font-weight:400}
+.repere .tige{width:1px;background:var(--muted);opacity:.6}
+.repere svg{display:block;transition:transform .15s}
+.repere:hover svg{transform:scale(1.18)}
+.repere.marathon svg path{fill:var(--accent)}.repere.semi svg path{fill:var(--blue)}
+.repere.avenir svg path{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:3 2}
+.repere.avenir .ch{font-style:italic}
+.etoile{position:absolute;top:calc(var(--axe) - 11px);transform:translateX(-50%);background:var(--panel);border:0;padding:0 2px;cursor:pointer;line-height:0;border-radius:50%}
+.etoile svg path{fill:var(--or)}.etoile:hover svg{transform:scale(1.2)}.etoile svg{transition:transform .15s}
+.etoile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.legende{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px;align-items:center}
+.legende i{display:inline-block;vertical-align:-3px;margin-right:5px}
+.records{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
+@media (max-width:900px){.records{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.rec:hover{border-color:var(--or)}.rec:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rec .d{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.rec .t{font:600 22px var(--mono);margin:4px 0 2px;color:var(--montre)}.rec .t.officiel{color:var(--officiel)}
+.rec .s{font-size:12px;color:var(--muted)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;padding:48px 12px;overflow:auto;z-index:20}
+.modal.ouvert{display:flex}
+.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:620px;width:100%;padding:20px 22px;position:relative}
+.modal .fermer{position:absolute;top:12px;right:12px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:4px 10px;cursor:pointer;font:inherit}
+.m-eyebrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px;padding-right:70px}
+.m-titre{font-size:20px;font-weight:700;margin:0}
+.m-chrono{font:600 30px var(--mono);margin:6px 0 0;color:var(--montre)}.m-chrono.officiel{color:var(--officiel)}
+.m-sous{color:var(--muted);font-size:12.5px;margin-top:2px}
+.m-grille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+@media (max-width:560px){.m-grille{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.m-k{background:var(--panel-2);border-radius:10px;padding:8px 10px}.m-k .l{font-size:11px;color:var(--muted)}.m-k .v{font:600 15px var(--mono)}
+.m-bloc{margin-top:12px}.m-bloc h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 4px;font-weight:600}
+.m-bloc p{margin:0;font-size:13.5px;line-height:1.55;white-space:pre-line}
+.m-alerte{margin-top:12px;font-size:12px;background:var(--warn-soft);color:var(--warn);padding:6px 10px;border-radius:8px}
+.m-lien{display:inline-block;margin-top:14px;color:var(--accent);text-decoration:none;font-weight:600}
+.precedent{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px}
+.precedent b{font-family:var(--mono)}
+.m-graphe{margin-top:14px}
+.m-graphe svg text{fill:var(--muted);font:10.5px var(--sans)}
+@media (prefers-reduced-motion: reduce){.repere svg,.etoile svg{transition:none}}
+.lien-guide{font-size:12.5px;font-weight:700;color:#2a1c00;background:#ffc233;text-decoration:none;border:1px solid #e9a800;border-radius:99px;padding:4px 12px;box-shadow:0 1px 3px rgba(233,168,0,.35)}
+.lien-guide:hover{background:#ffb000;color:#1a1100}
+#attente[hidden]{display:none}#attente{margin-bottom:12px;border-color:var(--warn)}
+.att{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}.att:first-child{border-top:0;padding-top:2px}
+.att-t{font:600 22px var(--mono);min-width:92px;color:var(--montre)}.att-i{flex:1;min-width:210px;font-size:13px}
+.att-h{font-weight:600;font-size:14px}.att-s{color:var(--muted);font-size:12px}.att-g{color:var(--officiel);font-size:12px;font-weight:600}
+.att .m-actions{margin-top:0}.att .m-msg{flex-basis:100%;margin-top:0}
+.m-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.m-actions input{font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);min-width:170px}
+.m-actions .btn{font:600 13px var(--sans);padding:7px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.m-actions .btn.sec{background:transparent;color:var(--muted);border-color:var(--line)}
+.m-msg{font-size:12px;color:var(--ko);margin-top:6px;min-height:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>COCKPIT <b>RUNNING</b></h1><nav class="nav"><a href="/">Accueil</a><a href="/plans.html">Constructeur de plan</a><a href="/explorer.html">Data Analytique</a><a href="/hall.html" class=on>Hall of Fame</a><a href="/sante.html">Santé · Nutrition</a><a href="/reglages.html">Réglages</a></nav><a class="lien-guide" href="/guide.html" target="_blank" rel="noopener" title="Guide d'utilisation du cockpit (nouvel onglet)">User guide</a></header>
+  <div class="err" id="err"></div>
+  <div class="chiffres" id="chiffres"></div>
+  <section class="card" id="attente" hidden><h2>Nouveaux records à valider <span class="tag warn" id="attente-n"></span></h2><div id="attente-liste"></div></section>
+  <section class="card" data-zone="Frise">
+    <h2>Mes courses</h2>
+    <div class="frise-scroll"><div class="frise" id="frise"><div class="axe"></div></div></div>
+    <div class="legende">
+      <span><i id="lg-m"></i>Marathon</span><span><i id="lg-s"></i>Semi-marathon</span><span><i id="lg-r"></i>Record personnel actuel (1 km, 5 km, 10 km, semi, marathon)</span>
+    </div>
+  </section>
+  <div class="records" id="records" data-zone="Records"></div>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-titre"><div class="box" id="m-box"></div></div>
+
+<script>
+"use strict";
+const VERSION_API_ATTENDUE = 30;
+const $ = (id) => document.getElementById(id);
+(() => { try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch(e){} })();
+const mk = (tag, cls, txt) => { const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; };
+const NOMS = {marathon:"Marathon", semi:"Semi", "10km":"10 km", "5km":"5 km", "1km":"1 km"};
+const ORDRE = ["1km","5km","10km","semi","marathon"];
+const chrono = (s) => { if (s==null) return "–"; s=Math.floor(s); /* un chrono se tronque, comme sur la montre */ const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60;
+  return h ? `${h}h${String(m).padStart(2,"0")}'${String(x).padStart(2,"0")}` : `${m}'${String(x).padStart(2,"0")}`; };
+const allure = (s) => { if(!s) return "–"; s=Math.round(s); return `${Math.floor(s/60)}'${String(s%60).padStart(2,"0")}/km`; };
+const dateL = (iso) => new Date(iso+"T12:00:00").toLocaleDateString("fr-FR", {day:"numeric", month:"long", year:"numeric"});
+const PIN = '<svg width="22" height="28" viewBox="0 0 22 28" aria-hidden="true"><path d="M11 1C5.5 1 1 5.4 1 10.8 1 18 11 27 11 27s10-9 10-16.2C21 5.4 16.5 1 11 1zm0 14.2a4.2 4.2 0 1 1 0-8.4 4.2 4.2 0 0 1 0 8.4z"/></svg>';
+const ETOILE = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
+let D = null, dernierFocus = null;
+
+function ouvrir(contenu){
+  dernierFocus = document.activeElement;
+  const box = $("m-box"); box.innerHTML = "";
+  const f = mk("button","fermer","Fermer"); f.type="button"; f.onclick=fermer; box.append(f, ...contenu);
+  $("modal").classList.add("ouvert"); f.focus();
+}
+function fermer(){ $("modal").classList.remove("ouvert"); if (dernierFocus) dernierFocus.focus(); }
+$("modal").addEventListener("click", (e) => { if (e.target === $("modal")) fermer(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("modal").classList.contains("ouvert")) fermer(); });
+
+function estRecordActuel(c){ const r = D.records[c.categorie]; return r && r.actuel.cle === c.cle; }
+function k(l, v){ const d=mk("div","m-k"); d.append(mk("div","l",l), mk("div","v",v)); return d; }
+function bloc(titre, texte){ const d=mk("div","m-bloc"); d.append(mk("h3",null,titre), mk("p",null,texte)); return d; }
+
+function parseChrono(txt){
+  const p = String(txt).trim().replace(/'/g, ":").replace(/"/g, "").split(":").map(Number);
+  if (!p.length || p.length > 3 || p.some((x) => !Number.isFinite(x) || x < 0)) return null;
+  return p.reduce((a, x) => a * 60 + x, 0);
+}
+async function poster(url, corps){
+  const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(corps)});
+  const j = await r.json(); if (j.erreur) throw new Error(j.erreur); return j;
+}
+function actionsAuto(c, saisie){
+  const w = mk("div"), f = mk("div","m-actions"), msg = mk("div","m-msg"); msg.setAttribute("role","status");
+  if (saisie){
+    const inp = mk("input"); inp.type = "text"; inp.placeholder = "chrono officiel, ex. 42:56"; inp.setAttribute("aria-label","Chrono officiel (mm:ss ou h:mm:ss)");
+    const ok = mk("button","btn","Confirmer"); ok.type = "button";
+    ok.onclick = async () => {
+      const s = parseChrono(inp.value);
+      if (s == null || s < 30){ msg.textContent = "Format attendu : mm:ss ou h:mm:ss."; return; }
+      try { await poster("/api/hall/valider", {cle:c.cle, chrono_s:s}); location.reload(); } catch(e){ msg.textContent = e.message; }
+    };
+    f.append(inp, ok);
+  }
+  const rm = mk("button","btn sec","Retirer ce record"); rm.type = "button"; let arme = false;
+  rm.onclick = async () => {
+    if (!arme){ arme = true; rm.textContent = "Cliquer encore pour retirer"; return; }
+    try { await poster("/api/hall/ecarter", {cle:c.cle}); location.reload(); } catch(e){ msg.textContent = e.message; }
+  };
+  f.append(rm); w.append(f, msg); return w;
+}
+function actionsAttente(p){
+  const f = mk("div","m-actions"), msg = mk("div","m-msg"); msg.setAttribute("role","status");
+  let inp = null;
+  if (p.nature === "course"){
+    inp = mk("input"); inp.type = "text"; inp.placeholder = "chrono officiel (facultatif)"; inp.setAttribute("aria-label","Chrono officiel (mm:ss ou h:mm:ss)");
+    f.append(inp);
+  }
+  const ok = mk("button","btn","Valider"); ok.type = "button";
+  ok.onclick = async () => {
+    const corps = {cle:p.cle};
+    if (inp && inp.value.trim()){
+      const s = parseChrono(inp.value);
+      if (s == null || s < 30){ msg.textContent = "Format attendu : mm:ss ou h:mm:ss."; return; }
+      corps.chrono_s = s;
+    }
+    try { await poster("/api/hall/valider", corps); location.reload(); } catch(e){ msg.textContent = e.message; }
+  };
+  const rm = mk("button","btn sec","Rejeter"); rm.type = "button"; let arme = false;
+  rm.onclick = async () => {
+    if (!arme){ arme = true; rm.textContent = "Confirmer le rejet"; return; }
+    try { await poster("/api/hall/ecarter", {cle:p.cle}); location.reload(); } catch(e){ msg.textContent = e.message; }
+  };
+  f.append(ok, rm); const w = mk("div","m-actions-w"); w.style.display = "contents"; w.append(f, msg); return w;
+}
+function attente(){
+  const L = D.en_attente || []; if (!L.length) return;
+  $("attente").hidden = false; $("attente-n").textContent = L.length;
+  const ul = $("attente-liste"); ul.innerHTML = "";
+  for (const p of L){
+    const li = mk("div","att"), i = mk("div","att-i");
+    const gain = p.record_s ? Math.round(p.record_s - p.chrono_s) : null;
+    i.append(mk("div","att-h", "Nouveau RP " + NOMS[p.categorie]),
+             mk("div","att-s", (p.nature === "course" ? p.nom : "Effort dans une sortie") + " · " + dateL(p.date)),
+             mk("div","att-s", p.record_s ? "Record actuel " + chrono(p.record_s) : "Premier record sur cette distance"),
+             mk("div","att-g", (gain != null ? (gain >= 60 ? chrono(gain) + " de mieux" : gain + " s de mieux") + " · " : "") + "temps lu sur les points GPS"));
+    li.append(mk("div","att-t", chrono(p.chrono_s)), i, actionsAttente(p));
+    ul.append(li);
+  }
+}
+
+function ficheCourse(c){
+  const out = [];
+  const eb = mk("div","m-eyebrow");
+  eb.append(mk("span","tag " + (c.categorie==="marathon"?"a":"b"), NOMS[c.categorie]));
+  if (c.major) eb.append(mk("span","tag a","Major"));
+  if (estRecordActuel(c)) eb.append(mk("span","tag or","Record personnel"));
+  if (c.statut === "a_venir") eb.append(mk("span","tag","À venir"));
+  out.push(eb);
+  const t = mk("h2","m-titre",c.nom); t.id="m-titre"; out.push(t);
+  if (c.statut === "a_venir"){
+    out.push(mk("div","m-sous",dateL(c.date)));
+    if (c.contexte) out.push(bloc("Prévu", c.contexte));
+    return out;
+  }
+  out.push(mk("div","m-chrono"+(c.chrono_officiel_s?" officiel":""),chrono(c.chrono_retenu_s)));
+  out.push(mk("div","m-sous",`${dateL(c.date)} · temps ${c.source_chrono}` + (c.chrono_officiel_s && c.chrono_s && Math.round(c.chrono_s)!==Math.round(c.chrono_officiel_s) ? ` (sortie : ${chrono(c.chrono_s)})` : "")));
+  const g = mk("div","m-grille");
+  const dist = {marathon:42.195, semi:21.0975, "10km":10, "5km":5, "1km":1}[c.categorie];
+  g.append(k("Allure moyenne", allure(c.chrono_retenu_s/dist)));
+  if (c.moities){ g.append(k("1re moitié", allure(c.moities.allure_1_s_km))); g.append(k("2e moitié", allure(c.moities.allure_2_s_km) + (c.moities.ecart_s_km>0?` (+${Math.round(c.moities.ecart_s_km)} s)`:` (${Math.round(c.moities.ecart_s_km)} s)`))); }
+  if (c.fc_moy) g.append(k("FC moyenne / max", `${Math.round(c.fc_moy)} / ${Math.round(c.fc_max||0)}`));
+  if (c.denivele_pos_m!=null) g.append(k("Dénivelé +", `${Math.round(c.denivele_pos_m)} m`));
+  if (c.temperature_c!=null) g.append(k("Météo", `${Math.round(c.temperature_c)} °C · vent ${Math.round((c.vent_ms||0)*3.6)} km/h`));
+  if (c.rpe || c.forme_ressentie) g.append(k("Ressenti Garmin", [c.rpe?`effort ${c.rpe}/10`:"", c.forme_ressentie?`forme ${c.forme_ressentie}/5`:""].filter(Boolean).join(" · ")));
+  out.push(g);
+  if (c.contexte) out.push(bloc("Contexte", c.contexte));
+  if (c.lecon) out.push(bloc("Leçon", c.lecon));
+  if (c.notes) out.push(bloc("Ton commentaire", c.notes));
+  if (c.origine === "auto"){
+    if (c.a_verifier) out.push(mk("div","m-alerte","À vérifier : " + c.a_verifier + "."));
+    out.push(actionsAuto(c, c.nature === "course"));
+  } else if (c.a_verifier) out.push(mk("div","m-alerte","À vérifier : " + c.a_verifier + ". Donne-moi le temps officiel et je mets à jour."));
+  if (c.activity_id){ const a=mk("a","m-lien","Voir la sortie seconde par seconde →"); a.href="/sortie.html?id="+encodeURIComponent(c.activity_id); out.push(a); }
+  return out;
+}
+
+function graphe(prog){
+  const W=560, H=170, g={l:56,r:16,t:14,b:30};
+  const xs = prog.map(p=>new Date(p.date).getTime()), ys = prog.map(p=>p.chrono_retenu_s);
+  const x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys), pad=(y1-y0)*0.15||30;
+  const X=(t)=> g.l + (x1===x0?0.5:(t-x0)/(x1-x0))*(W-g.l-g.r);
+  const Y=(v)=> g.t + (1-(v-(y0-pad))/((y1+pad)-(y0-pad)))*(H-g.t-g.b);
+  let d=""; prog.forEach((p,i)=>{ const x=X(xs[i]), y=Y(ys[i]); d += i? ` H${x.toFixed(1)} V${y.toFixed(1)}` : `M${x.toFixed(1)} ${y.toFixed(1)}`; });
+  const ns="http://www.w3.org/2000/svg", svg=document.createElementNS(ns,"svg");
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.setAttribute("width","100%"); svg.setAttribute("role","img");
+  svg.setAttribute("aria-label","Progression du record : " + prog.map(p=>`${chrono(p.chrono_retenu_s)} en ${p.date.slice(0,4)}`).join(", "));
+  const el=(t,a)=>{ const e=document.createElementNS(ns,t); for (const [kk,v] of Object.entries(a)) e.setAttribute(kk,v); svg.append(e); return e; };
+  for (const v of [y0, y1]){ el("line",{x1:g.l,x2:W-g.r,y1:Y(v),y2:Y(v),stroke:"var(--line)","stroke-dasharray":"3 3"}); const tx=el("text",{x:g.l-8,y:Y(v)+4,"text-anchor":"end"}); tx.textContent=chrono(v); }
+  el("path",{d, fill:"none", stroke:"var(--or)", "stroke-width":2.2});
+  prog.forEach((p,i)=>{ el("circle",{cx:X(xs[i]),cy:Y(ys[i]),r:i===prog.length-1?5:3.5,fill:i===prog.length-1?"var(--or)":"var(--panel)",stroke:"var(--or)","stroke-width":2});
+    const tx=el("text",{x:X(xs[i]),y:H-10,"text-anchor":i===0?"start":i===prog.length-1?"end":"middle"}); tx.textContent=new Date(p.date).toLocaleDateString("fr-FR",{month:"short",year:"2-digit"}); });
+  return svg;
+}
+
+function ficheRecord(cat){
+  const r = D.records[cat], a = r.actuel, out = [];
+  const eb = mk("div","m-eyebrow"); eb.append(mk("span","tag or","Record personnel · " + NOMS[cat])); out.push(eb);
+  const t = mk("h2","m-titre",a.nom); t.id="m-titre"; out.push(t);
+  out.push(mk("div","m-chrono"+(a.source_chrono==="officiel"?" officiel":""),chrono(a.chrono_retenu_s)));
+  out.push(mk("div","m-sous",`${dateL(a.date)} · ${allure(a.chrono_retenu_s/(r.distance_m/1000))} · temps ${a.source_chrono}`));
+  if (r.precedent){
+    const p = r.precedent, gain = p.chrono_retenu_s - a.chrono_retenu_s;
+    const box = mk("div","precedent");
+    box.append(mk("div","muted","Record précédent"));
+    const l = mk("div"); l.innerHTML = ""; l.append(mk("b",null,chrono(p.chrono_retenu_s)), document.createTextNode(` · ${p.nom} · ${dateL(p.date)}`)); box.append(l);
+    box.append(mk("div","muted",`Amélioré de ${chrono(gain)}.`));
+    out.push(box);
+  } else out.push(mk("div","precedent","Premier record enregistré sur cette distance."));
+  if (r.progression.length > 1){ const gbox=mk("div","m-graphe"); gbox.append(mk("h3",null,"")); gbox.firstChild.remove(); gbox.append(graphe(r.progression)); out.push(gbox); }
+  if (a.activity_id){ const l=mk("a","m-lien","Voir la sortie →"); l.href="/sortie.html?id="+encodeURIComponent(a.activity_id); out.push(l); }
+  return out;
+}
+
+function frise(){
+  const box = $("frise");
+  const fait = D.courses.filter(c => ["marathon","semi"].includes(c.categorie));
+  const dates = fait.map(c=>c.date).concat(Object.values(D.records).map(r=>r.actuel.date));
+  const an0 = Math.min(...dates.map(d=>+d.slice(0,4))), an1 = Math.max(new Date().getFullYear(), ...dates.map(d=>+d.slice(0,4)));
+  const t0 = new Date(`${an0}-01-01`).getTime(), t1 = new Date(`${an1+1}-01-01`).getTime();
+  const pos = (iso) => 2 + (new Date(iso).getTime()-t0)/(t1-t0)*96;
+  for (let a=an0; a<=an1; a++){ const m=mk("div","an"); m.style.left=pos(`${a}-01-01`)+"%"; m.append(mk("span",null,String(a))); box.append(m); }
+  // Hauteurs alternées (0, 1, 0, 1…) ; niveau 2 seulement si deux repères voisins se chevauchent encore.
+  const niveaux = (liste) => { const derniers=[-99,-99,-99]; return liste.map((c,i) => { const x=pos(c.date); let n=i%2;
+    if (x-derniers[n] < 7) n = [0,1,2].find(k => x-derniers[k] >= 7) ?? 2; derniers[n]=x; return n; }); };
+  const marathons = fait.filter(c=>c.categorie==="marathon"), semis = fait.filter(c=>c.categorie==="semi");
+  const nm = niveaux(marathons), ns = niveaux(semis);
+  // deux repères à moins de 3 % l'un de l'autre (deux marathons rapprochés) : on les écarte, sinon la tige traverse l'étiquette
+  const ecarter = (liste) => { const x = liste.map(c=>pos(c.date));
+    for (let i=1; i<x.length; i++) if (x[i]-x[i-1] < 3){ const m=(x[i]+x[i-1])/2; x[i-1]=m-1.5; x[i]=m+1.5; } return x; };
+  const xm = ecarter(marathons), xs = ecarter(semis);
+  const PAS = 62, BLOC = 64, ECART = 12;  // pas entre niveaux, hauteur étiquette + épingle, distance mini à la ligne
+  const axe = 12 + ECART + BLOC + Math.max(0, ...nm) * PAS;
+  const bas = 40 + BLOC + Math.max(0, ...ns) * PAS;
+  box.style.setProperty("--axe", axe + "px"); box.style.height = (axe + bas) + "px";
+  marathons.forEach((c,i) => {
+    const b = mk("button","repere marathon" + (c.statut==="a_venir"?" avenir":"")); b.type="button";
+    const tige = ECART + nm[i]*PAS; b.style.left = xm[i]+"%"; b.style.bottom = `calc(100% - ${axe}px)`;
+    b.setAttribute("aria-label", `${c.nom}, ${c.statut==="a_venir"?"à venir":chrono(c.chrono_retenu_s)}`);
+    b.append(mk("span","lbl",c.lieu||c.nom), mk("span","ch" + (c.chrono_officiel_s?" officiel":""), c.statut==="a_venir" ? "à venir" : chrono(c.chrono_retenu_s)));
+    const pin = mk("span"); pin.innerHTML = PIN; b.append(pin);
+    const t = mk("span","tige"); t.style.height = tige + "px"; b.append(t);
+    b.onclick = () => ouvrir(ficheCourse(c)); box.append(b);
+  });
+  semis.forEach((c,i) => {
+    const b = mk("button","repere semi"); b.type="button";
+    const tige = 28 + ns[i]*PAS; b.style.left = xs[i]+"%"; b.style.top = (axe + 2)+"px";
+    b.setAttribute("aria-label", `${c.nom}, ${chrono(c.chrono_retenu_s)}`);
+    const t = mk("span","tige"); t.style.height = tige+"px"; b.append(t);
+    const pin = mk("span"); pin.innerHTML = PIN; pin.firstChild.style.transform = "rotate(180deg)"; b.append(pin);
+    b.append(mk("span","lbl",c.lieu||c.nom), mk("span","ch" + (c.chrono_officiel_s?" officiel":""),chrono(c.chrono_retenu_s)));
+    b.onclick = () => ouvrir(ficheCourse(c)); box.append(b);
+  });
+  for (const cat of ORDRE){
+    const r = D.records[cat]; if (!r) continue;
+    const e = mk("button","etoile"); e.type="button"; e.innerHTML = ETOILE; e.style.left = pos(r.actuel.date)+"%";
+    e.title = `Record ${NOMS[cat]} : ${chrono(r.actuel.chrono_retenu_s)}`; e.setAttribute("aria-label", e.title);
+    e.onclick = () => ouvrir(ficheRecord(cat)); box.append(e);
+  }
+  $("lg-m").innerHTML = PIN.replace('width="22" height="28"','width="12" height="15"').replace("<path",'<path fill="var(--accent)"');
+  $("lg-s").innerHTML = PIN.replace('width="22" height="28"','width="12" height="15" style="transform:rotate(180deg)"').replace("<path",'<path fill="var(--blue)"');
+  $("lg-r").innerHTML = ETOILE.replace('width="22" height="22"','width="14" height="14"').replace("<path",'<path fill="var(--or)"');
+}
+
+function chiffres(){
+  const box = $("chiffres"), fait = D.courses.filter(c=>c.statut==="fait");
+  const add = (l, v, extra) => { const d=mk("div","chiffre"); d.append(mk("div","l",l), mk("div","v",v)); if (extra) d.append(extra); box.append(d); };
+  add("Marathons courus", String(fait.filter(c=>c.categorie==="marathon").length));
+  add("Semis enregistrés", String(fait.filter(c=>c.categorie==="semi").length));
+  const m = mk("div","majors"); for (const v of D.majors.six_star){ m.append(mk("span", D.majors.faits.includes(v)?"fait":null, v)); }
+  add(`Six Star : ${D.majors.faits.filter(v=>D.majors.six_star.includes(v)).length}/6`, "", m);
+  box.lastChild.querySelector(".v").remove();
+}
+
+function records(){
+  const box = $("records");
+  for (const cat of ORDRE){
+    const r = D.records[cat]; if (!r) continue;
+    const b = mk("button","rec"); b.type="button";
+    b.append(mk("div","d",NOMS[cat]), mk("div","t"+(r.actuel.source_chrono==="officiel"?" officiel":""),chrono(r.actuel.chrono_retenu_s)), mk("div","s",`${r.actuel.nom} · ${new Date(r.actuel.date).toLocaleDateString("fr-FR",{month:"short",year:"numeric"})}`));
+    b.onclick = () => ouvrir(ficheRecord(cat)); box.append(b);
+  }
+}
+
+(async () => {
+  try {
+    const r = await fetch("/api/halloffame", {cache:"no-store"}); D = await r.json();
+    if (D.erreur) throw new Error(D.erreur);
+    if ((D.version_api||0) < VERSION_API_ATTENDUE) throw new Error("le serveur tourne sur une ancienne version du code. Arrête-le (Ctrl+C) et relance : python cockpit.py serve");
+    if (!D.courses.length) { $("err").textContent = "Pas encore de courses ici. Importe ton archive Strava (python cockpit.py import-strava) : tes courses apparaîtront ensuite dans cette page."; $("err").style.display = "block"; return; }
+    chiffres(); frise(); records(); attente();
+  } catch(e){ $("err").textContent = "Erreur : " + e.message; $("err").style.display = "block"; }
+})();
+</script>
+<script src="/suivi.js" defer></script>
+</body>
+</html>

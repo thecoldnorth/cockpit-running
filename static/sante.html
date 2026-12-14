@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Santé · Nutrition · Équipement · Cockpit</title>
+<link rel="icon" type="image/svg+xml" href="/icone.svg">
+<link rel="apple-touch-icon" href="/icone-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#15181d">
+<script src="/dates.js"></script>
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--panel-2:#f0f2f5;--ink:#15181d;--muted:#6a717d;--line:#e2e5ea;--accent:#e4572e;--accent-soft:#fbe3db;--chip:#eef0f3;
+  --ok:#1f9d55;--ok-soft:#e3f5ea;--warn:#9a6b00;--warn-soft:#fff3d6;--ko:#b33;--ko-soft:#fde7e7;--blue:#2f6fd6;--blue-soft:#e3edfb;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1115;--panel:#171a20;--panel-2:#1d2129;--ink:#e8eaed;--muted:#8b93a1;--line:#262b34;--accent:#ff6a3d;--accent-soft:#3a2219;--chip:#222731;
+  --ok-soft:#173023;--ok:#6fdc9c;--warn-soft:#33290f;--warn:#f0c35a;--ko-soft:#3a1d1d;--ko:#ff8f8f;--blue:#6aa8ff;--blue-soft:#1a2740}}
+:root[data-theme="dark"]{--bg:#0f1115;--panel:#171a20;--panel-2:#1d2129;--ink:#e8eaed;--muted:#8b93a1;--line:#262b34;--accent:#ff6a3d;--accent-soft:#3a2219;--chip:#222731;
+  --ok-soft:#173023;--ok:#6fdc9c;--warn-soft:#33290f;--warn:#f0c35a;--ko-soft:#3a1d1d;--ko:#ff8f8f;--blue:#6aa8ff;--blue-soft:#1a2740}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:18px;margin:0;letter-spacing:.02em}h1 b{color:var(--accent)}
+.nav{display:flex;gap:4px;margin-left:8px;flex-wrap:wrap}.nav a{color:var(--muted);text-decoration:none;font-size:13px;padding:5px 10px;border-radius:8px}
+.nav a.on{background:var(--panel);color:var(--ink);border:1px solid var(--line)}.nav a:hover{color:var(--ink)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px;font-weight:600}
+.tag{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:99px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.warn{background:var(--warn-soft);color:var(--warn)}.tag.ko{background:var(--ko-soft);color:var(--ko)}
+.tag.a{background:var(--accent-soft);color:var(--accent)}.tag.b{background:var(--blue-soft);color:var(--blue)}
+.err{background:var(--ko-soft);color:var(--ko);padding:12px 14px;border-radius:10px;display:none;margin-bottom:12px}
+.muted{color:var(--muted)}.mono{font-family:var(--mono)}
+
+.ev{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.ev:first-of-type{border-top:0}@media (max-width:700px){.ev{grid-template-columns:1fr}}
+.ev .date{font:600 13px var(--mono)} .ev .zone{font-size:12px;color:var(--muted);margin-top:3px}
+.ev .ti{font-weight:700;font-size:15px;margin-bottom:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ev dl{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;margin:0;font-size:13px}.ev dt{color:var(--muted)}.ev dd{margin:0}
+.manque{margin-top:8px;font-size:12px;background:var(--warn-soft);color:var(--warn);padding:5px 9px;border-radius:7px;display:inline-block}
+.resume{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}.kpi .l{font-size:11px;color:var(--muted)}.kpi .v{font:600 18px var(--mono)}
+
+.bascule{display:inline-flex;background:var(--panel-2);border-radius:10px;padding:3px;gap:3px;margin-bottom:16px}
+.bascule button{border:0;background:none;color:var(--muted);font:600 13px var(--sans);padding:7px 16px;border-radius:8px;cursor:pointer}
+.bascule button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.bascule button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.pr{padding:12px 0;border-top:1px solid var(--line)}.pr:first-of-type{border-top:0}
+.pr .ti{font-weight:700;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.pr dl{display:grid;grid-template-columns:90px 1fr;gap:4px 12px;margin:0;font-size:13px}.pr dt{color:var(--muted)}.pr dd{margin:0}
+.pr a{color:var(--accent);text-decoration:none}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+.tbl td{padding:7px 6px;border-bottom:1px solid var(--line)}.tbl td.n,.tbl th.n{text-align:right;font-family:var(--mono)}
+.lien-guide{font-size:12.5px;font-weight:700;color:#2a1c00;background:#ffc233;text-decoration:none;border:1px solid #e9a800;border-radius:99px;padding:4px 12px;box-shadow:0 1px 3px rgba(233,168,0,.35)}
+.lien-guide:hover{background:#ffb000;color:#1a1100}
+.barre-act{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.b-act{border:1px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:8px;padding:6px 12px;font:600 12.5px var(--sans);cursor:pointer}
+.b-act:hover{border-color:var(--muted)}.b-act:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.b-act.p{background:var(--accent);border-color:var(--accent);color:#fff}
+.b-act.s{padding:2px 9px;font-weight:500;font-size:11.5px}
+.b-act.k{color:var(--ko);border-color:var(--ko)}
+form.saisie{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 14px}
+form.saisie h3{margin:0 0 10px;font-size:14px}
+form.saisie .sg{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}@media (max-width:700px){form.saisie .sg{grid-template-columns:1fr}}
+form.saisie .large{grid-column:1/-1}
+form.saisie .l{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}
+form.saisie input[type=text],form.saisie input[type=number],form.saisie select,form.saisie textarea{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:13px var(--sans)}
+form.saisie textarea{resize:vertical}
+form.saisie .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+form.saisie .msg{font-size:12.5px}form.saisie .msg.ko{color:var(--ko)}
+.cal-eff{margin-top:4px}
+.equip{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.eq{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.eq .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.eq .n{font-weight:700;font-size:15px}
+.eq .mm{color:var(--muted);font-size:12.5px;margin-top:2px}
+.eq .km{font:600 26px var(--mono);margin-top:10px}.eq .km small{font-size:13px;color:var(--muted);font-weight:500;margin-left:4px}
+.eq .barre{height:8px;border-radius:99px;background:var(--panel-2);overflow:hidden;margin-top:8px}
+.eq .barre i{display:block;height:100%;border-radius:99px;background:var(--ok)}
+.eq .barre i.w{background:var(--warn)}.eq .barre i.k{background:var(--ko)}
+.eq .pied{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.retires{margin-top:16px}.retires summary{cursor:pointer;color:var(--muted);font-size:13px;margin-bottom:10px}
+.retires .eq{opacity:.75}
+:root{--serie:#2f6fd6}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--serie:#4f8fe8}}
+:root[data-theme="dark"]{--serie:#4f8fe8}
+.kpi .l + .v + .l{margin-top:2px}
+.graphe{position:relative}.trace{position:relative}
+.graphe svg{display:block;touch-action:none}
+.graphe .grille{stroke:var(--line);stroke-width:1}
+.graphe .axe{fill:var(--muted);font:11px var(--mono)}
+.graphe .brut{fill:var(--serie);opacity:.3}
+.graphe .ligne{fill:none;stroke:var(--serie);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.graphe .curseur{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
+.graphe .point{fill:var(--serie);stroke:var(--panel);stroke-width:2}
+.graphe .bulle{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;
+  font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.12);min-width:170px;z-index:2}
+.leg{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:-4px 0 6px}.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i.l{width:16px;height:2px;background:var(--serie);border-radius:2px}.leg i.p{width:6px;height:6px;border-radius:50%;background:var(--serie);opacity:.35}
+.note-corps{font-size:12.5px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>COCKPIT <b>RUNNING</b></h1><nav class="nav"><a href="/">Accueil</a><a href="/plans.html">Constructeur de plan</a><a href="/explorer.html">Data Analytique</a><a href="/hall.html">Hall of Fame</a><a href="/sante.html" class=on>Santé · Nutrition</a><a href="/reglages.html">Réglages</a></nav><a class="lien-guide" href="/guide.html" target="_blank" rel="noopener" title="Guide d'utilisation du cockpit (nouvel onglet)">User guide</a></header>
+  <div class="err" id="err"></div>
+  <div class="bascule" role="tablist" aria-label="Santé ou nutrition">
+    <button type="button" role="tab" id="b-sante" data-v="sante" class="on" aria-selected="true">Santé</button>
+    <button type="button" role="tab" id="b-nutrition" data-v="nutrition" aria-selected="false">Nutrition</button>
+    <button type="button" role="tab" id="b-equipement" data-v="equipement" aria-selected="false">Équipement</button>
+    <button type="button" role="tab" id="b-corps" data-v="corps" aria-selected="false">Biométrie</button>
+  </div>
+  <div id="v-sante" data-zone="Santé">
+    <div class="resume" id="resume"></div>
+    <section class="card"><h2>Historique des blessures et pépins</h2><div class="barre-act"><button type="button" class="b-act p" id="ajout-pepin">+ Ajouter un pépin</button></div><div id="f-pepin"></div><div id="evs"></div></section>
+  </div>
+  <div id="v-nutrition" data-zone="Nutrition" hidden>
+    <div class="grid">
+      <section class="card" style="grid-row:span 2"><h2>Protocoles et retours d'expérience</h2><div class="barre-act"><button type="button" class="b-act p" id="ajout-proto">+ Ajouter un protocole</button></div><div id="f-proto"></div><div id="prots"></div></section>
+      <section class="card"><h2>Mes produits (étiquettes)</h2><div class="barre-act"><button type="button" class="b-act p" id="ajout-prod">+ Ajouter un produit</button></div><div id="f-prod"></div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Produit</th><th class="n">Glucides</th><th class="n">Caféine</th><th>Divers</th><th></th></tr></thead><tbody id="prod"></tbody></table></div></section>
+      <section class="card"><h2>Repères</h2><div id="f-rep"></div><div id="reperes" style="font-size:13px;line-height:1.7"></div><div class="barre-act" style="margin-top:10px"><button type="button" class="b-act s" id="modif-rep">Modifier les repères</button></div></section>
+    </div>
+  </div>
+  <div id="v-corps" data-zone="Biométrie" hidden>
+    <p class="muted" style="font-size:12.5px;margin:0 0 12px">Source : balance Withings, mise à jour à chaque synchro. Seules les pesées faites avant 10 h comptent dans la forme du jour (le poids monte dans la journée). Les pesées d'un autre membre du foyer sont écartées.</p>
+    <div id="v-corps-contenu"></div>
+  </div>
+  <div id="v-equipement" data-zone="Équipement" hidden>
+    <p class="muted" style="font-size:12.5px;margin:0 0 12px">Source : Garmin Connect uniquement, mis à jour à chaque synchro. Pour ajouter, retirer ou renommer une paire, passe par Garmin Connect.</p>
+    <div class="equip" id="eq-actifs"></div>
+    <details class="retires" id="eq-retires-box" hidden><summary id="eq-retires-titre">Équipement retiré</summary><div class="equip" id="eq-retires"></div></details>
+  </div>
+  <p class="muted" id="note-ref" style="font-size:12.5px;margin-top:10px">Tu renseignes ces informations toi-même avec les boutons « + Ajouter » et « Modifier ». Elles restent sur ton ordinateur (base locale, hors git).</p>
+</div>
+<script src="/calendrier.js"></script>
+<script>
+"use strict";
+const VERSION_API_ATTENDUE = 29;
+const $ = (id) => document.getElementById(id);
+(() => { try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch(e){} })();
+const fmtAllure = (s) => { if(!s) return "–"; const t=Math.round(s); return `${Math.floor(t/60)}'${String(t%60).padStart(2,"0")}`; };
+const fmtDuree = (s) => { if(!s) return "–"; s=Math.round(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h?`${h}h${String(m).padStart(2,"0")}`:`${m}'`; };
+const JOURS = {lun:"Lun",mar:"Mar",mer:"Mer",jeu:"Jeu",ven:"Ven",sam:"Sam",dim:"Dim"};
+const TYPES = {vma:"VMA", seuil:"Seuil", spe:"Allure spé", sl:"Sortie longue", ef_active:"EF active", ef:"EF", course:"Course"};
+const fmtDate = (iso, o) => new Date(iso).toLocaleDateString("fr-FR", o || {day:"2-digit", month:"2-digit"});
+const mk = (tag, cls, txt) => { const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; };
+async function api(url, corps){
+  const r = await fetch(url, corps ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(corps)} : {cache:"no-store"});
+  const d = await r.json(); if (d.erreur) throw new Error(d.erreur);
+  if ((d.version_api||0) < VERSION_API_ATTENDUE) throw new Error("le serveur tourne sur une ancienne version du code. Arrête-le (Ctrl+C) et relance : python cockpit.py serve");
+  return d;
+}
+function erreur(e){ $("err").textContent = "Erreur : " + e.message; $("err").style.display = "block"; }
+
+function montrerVue(v){
+  for (const b of document.querySelectorAll(".bascule button")){ const on = b.dataset.v === v; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); }
+  $("v-sante").hidden = v !== "sante"; $("v-nutrition").hidden = v !== "nutrition"; $("v-equipement").hidden = v !== "equipement"; $("v-corps").hidden = v !== "corps";
+  if (v === "corps" && CORPS) requestAnimationFrame(dessinerCorps);
+  $("note-ref").hidden = v === "equipement" || v === "corps";
+  if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
+}
+for (const b of document.querySelectorAll(".bascule button")) b.onclick = () => montrerVue(b.dataset.v);
+const vueDuHash = () => ["nutrition", "equipement", "corps"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "sante";
+montrerVue(vueDuHash());
+addEventListener("hashchange", () => montrerVue(vueDuHash()));
+
+const CAT_EQ = {chaussures:["Chaussures","a"], semelles:["Semelles","b"], autre:["Autre",""]};
+function carteEquipement(e){
+  const c = mk("div","eq");
+  const h = mk("div","h"); h.append(mk("span","n", e.nom || [e.marque, e.modele].filter(Boolean).join(" ") || "Sans nom"));
+  const cat = CAT_EQ[e.categorie] || CAT_EQ.autre; h.append(mk("span","tag "+cat[1], cat[0]));
+  if (e.statut === "retire") h.append(mk("span","tag","retiré"));
+  c.append(h);
+  const mm = [e.marque, e.modele].filter(Boolean).join(" ");
+  if (mm && mm !== e.nom) c.append(mk("div","mm", mm));
+  const km = mk("div","km", e.km_total != null ? Math.round(e.km_total).toLocaleString("fr-FR") : "–");
+  km.append(mk("small", null, e.km_max ? `km / ${Math.round(e.km_max).toLocaleString("fr-FR")}` : "km"));
+  c.append(km);
+  if (e.km_max && e.km_total != null){
+    const pct = e.km_total / e.km_max * 100;
+    const b = mk("div","barre"); const i = mk("i", pct >= 100 ? "k" : pct >= 80 ? "w" : null); i.style.width = Math.min(100, pct) + "%";
+    b.setAttribute("role","img"); b.setAttribute("aria-label", `${Math.round(pct)} % de la limite d'usure`); b.append(i); c.append(b);
+  }
+  const pied = mk("div","pied");
+  pied.append(mk("span", null, e.date_debut ? "depuis le " + fmtDate(e.date_debut, {day:"2-digit", month:"2-digit", year:"numeric"}) : ""));
+  const droite = [];
+  if (e.nb_activites) droite.push(`${e.nb_activites} sorties`);
+  if (e.km_max && e.km_total != null) droite.push(e.km_total >= e.km_max ? "limite dépassée" : `reste ${Math.round(e.km_max - e.km_total)} km`);
+  pied.append(mk("span", null, droite.join(" · "))); c.append(pied);
+  if (e.notes) c.append(mk("div","mm", e.notes));
+  return c;
+}
+function equipement(lst){
+  const actifs = lst.filter(e => e.statut !== "retire"), retires = lst.filter(e => e.statut === "retire");
+  if (!lst.length) $("eq-actifs").append(mk("div","muted","Aucun équipement en base : il arrivera à la prochaine synchro Garmin (⟳ Synchroniser sur l'Accueil)."));
+  for (const e of actifs) $("eq-actifs").append(carteEquipement(e));
+  if (retires.length){ $("eq-retires-box").hidden = false; $("eq-retires-titre").textContent = `Équipement retiré (${retires.length})`;
+    for (const e of retires) $("eq-retires").append(carteEquipement(e)); }
+}
+
+async function envoyer(url, corps){
+  const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(corps)});
+  let d = {}; try { d = await r.json(); } catch(e){}
+  if (d.erreur) throw new Error(d.erreur);
+  if (!r.ok) throw new Error("le serveur a refusé l'enregistrement. Arrête-le (Ctrl+C) et relance : python cockpit.py serve");
+  return d;
+}
+function formulaire(box, titre, champs, v, url, urlSuppr){
+  box.textContent = "";
+  const f = mk("form","saisie"); f.noValidate = true; f.onsubmit = (ev) => ev.preventDefault();
+  f.append(mk("h3", null, titre)); const g = mk("div","sg"); f.append(g); const ins = {};
+  for (const c of champs){
+    const lab = mk(c.t === "date" ? "div" : "label", c.t === "area" || c.large ? "large" : null);
+    lab.append(mk("span","l", c.l + (c.req ? " *" : "")));
+    let i;
+    if (c.t === "select"){ i = document.createElement("select"); for (const [val, txt] of c.o){ const o = mk("option", null, txt); o.value = val; i.append(o); } }
+    else if (c.t === "area"){ i = document.createElement("textarea"); i.rows = 2; }
+    else { i = document.createElement("input"); i.type = c.t === "date" ? "hidden" : c.t === "num" ? "number" : "text"; if (c.t === "num"){ i.step = "any"; i.inputMode = "decimal"; } }
+    if (v && v[c.k] != null) i.value = v[c.k];
+    lab.append(i); g.append(lab); ins[c.k] = i;
+    if (c.t === "date"){ Calendrier.lier(i, {vide:"Choisir une date"}); const x = mk("button","b-act s cal-eff","Effacer"); x.type = "button"; x.onclick = () => Calendrier.definir(i, ""); lab.append(x); }
+  }
+  const act = mk("div","actions"), msg = mk("div","msg");
+  const ok = mk("button","b-act p","Enregistrer"); ok.type = "button";
+  ok.onclick = async () => {
+    const o = {}; if (v && v.id != null) o.id = v.id;
+    for (const c of champs){ let x = ins[c.k].value; if (c.t === "num") x = x === "" ? null : Number(String(x).replace(",", ".")); o[c.k] = x; }
+    ok.disabled = true;
+    try { await envoyer(url, o); location.reload(); } catch(e){ msg.textContent = e.message; msg.className = "msg ko"; ok.disabled = false; }
+  };
+  const an = mk("button","b-act","Annuler"); an.type = "button"; an.onclick = () => { box.textContent = ""; };
+  act.append(ok, an);
+  if (v && v.id != null && urlSuppr){
+    const su = mk("button","b-act k","Supprimer"); su.type = "button";
+    su.onclick = async () => {
+      if (su.dataset.sur !== "1"){ su.dataset.sur = "1"; su.textContent = "Confirmer la suppression"; return; }
+      try { await envoyer(urlSuppr, {id: v.id}); location.reload(); } catch(e){ msg.textContent = e.message; msg.className = "msg ko"; }
+    };
+    act.append(su);
+  }
+  act.append(msg); f.append(act); box.append(f); f.scrollIntoView({block:"nearest"});
+  const prem = f.querySelector("input[type=text],textarea"); if (prem) prem.focus();
+}
+const CH_PEPIN = [
+  {k:"titre", l:"Titre", req:1, large:1}, {k:"zone", l:"Zone du corps"}, {k:"type", l:"Type (tendinite, fracture, gêne…)"},
+  {k:"statut", l:"Statut", t:"select", o:[["resolu","Résolu"],["surveillance","À surveiller"],["actif","Actif"]]},
+  {k:"debut", l:"Début", t:"date"}, {k:"fin", l:"Fin", t:"date"},
+  {k:"debut_texte", l:"Date approximative (si pas de date exacte)"}, {k:"duree_texte", l:"Durée"},
+  {k:"cause", l:"Cause", t:"area"}, {k:"traitement", l:"Traitement", t:"area"}, {k:"impact", l:"Impact sur l'entraînement", t:"area"}, {k:"suivi", l:"Suivi", t:"area"}];
+const CH_PROTO = [
+  {k:"nom", l:"Nom", req:1, large:1},
+  {k:"categorie", l:"Catégorie", t:"select", o:[["","—"],["course","Course"],["recharge","Recharge"],["veille","Veille"],["recup","Récupération"]]},
+  {k:"verdict", l:"Verdict", t:"select", o:[["","—"],["valide","Validé"],["a_ajuster","À ajuster"],["abandonne","Abandonné"]]},
+  {k:"date", l:"Date", t:"date"}, {k:"glucides_h", l:"Glucides par heure (g)", t:"num"},
+  {k:"prevu", l:"Prévu", t:"area"}, {k:"realise", l:"Réalisé", t:"area"}, {k:"notes", l:"Retour d'expérience", t:"area"}];
+const CH_PROD = [
+  {k:"marque", l:"Marque"}, {k:"nom", l:"Nom du produit", req:1}, {k:"format_g", l:"Format (g)", t:"num"}, {k:"glucides_g", l:"Glucides (g)", t:"num"},
+  {k:"sucres_g", l:"Sucres (g)", t:"num"}, {k:"sodium_mg", l:"Sodium (mg)", t:"num"}, {k:"cafeine_mg", l:"Caféine (mg)", t:"num"}, {k:"autres", l:"Divers", large:1}];
+const btnModif = (fn) => { const b = mk("button","b-act s","Modifier"); b.type = "button"; b.onclick = fn; return b; };
+$("ajout-pepin").onclick = () => formulaire($("f-pepin"), "Nouveau pépin", CH_PEPIN, null, "/api/sante-evenement");
+$("ajout-proto").onclick = () => formulaire($("f-proto"), "Nouveau protocole", CH_PROTO, null, "/api/protocole");
+$("ajout-prod").onclick = () => formulaire($("f-prod"), "Nouveau produit", CH_PROD, null, "/api/produit");
+const STAT = {actif:["actif","ko"], surveillance:["à surveiller","warn"], resolu:["résolu","ok"]};
+(async()=>{ try {
+  const d = await api("/api/sante");
+  equipement(d.equipements || []);
+  const actifs = d.evenements.filter(e=>e.statut!=="resolu").length;
+  for (const [l,v] of [["Pépins enregistrés", d.evenements.length], ["Actifs", actifs], ["FCmax", d.fcmax], ["VMA de référence", d.vma]]){
+    const k=mk("div","kpi"); k.append(mk("div","l",l)); k.append(mk("div","v",String(v))); $("resume").append(k); }
+  const box=$("evs");
+  for (const e of d.evenements){
+    const r=mk("div","ev");
+    const g=mk("div"); g.append(mk("div","date", e.debut ? fmtDate(e.debut,{day:"2-digit",month:"2-digit",year:"numeric"}) : (e.debut_texte||"date ?")));
+    if (e.fin) g.append(mk("div","zone",`→ ${fmtDate(e.fin,{day:"2-digit",month:"2-digit",year:"numeric"})}`));
+    g.append(mk("div","zone",e.zone||"")); r.append(g);
+    const c=mk("div"); const t=mk("div","ti",e.titre); const s=STAT[e.statut]||[e.statut,""]; t.append(mk("span","tag "+s[1],s[0])); if (e.type) t.append(mk("span","tag",e.type)); t.append(btnModif(() => formulaire($("f-pepin"), "Modifier le pépin", CH_PEPIN, e, "/api/sante-evenement", "/api/sante-evenement-supprimer"))); c.append(t);
+    const dl=mk("dl");
+    for (const [l,v] of [["Cause",e.cause],["Traitement",e.traitement],["Durée",e.duree_texte],["Impact",e.impact],["Suivi",e.suivi]]){
+      if (!v) continue; dl.append(mk("dt",null,l)); dl.append(mk("dd",null,v)); }
+    c.append(dl);
+    if (e.a_completer) c.append(mk("div","manque","À compléter : "+e.a_completer));
+    r.append(c); box.append(r);
+  }
+  if (!d.evenements.length) box.append(mk("div","muted","Aucun pépin enregistré. Ajoute tes blessures et gênes passées ou en cours : elles servent de mémoire à ton entraînement."));
+} catch(e){ erreur(e); } })();
+const CAT = {course:["Course","a"], recharge:["Recharge","b"], veille:["Veille","b"], recup:["Récup","ok"]};
+const VERD = {valide:["validé","ok"], a_ajuster:["à ajuster","warn"], abandonne:["abandonné","ko"]};
+(async()=>{ try {
+  const d = await api("/api/nutrition");
+  const box=$("prots");
+  for (const p of d.protocoles){
+    const r=mk("div","pr"); const t=mk("div","ti",p.nom);
+    const c=CAT[p.categorie]||[p.categorie||"",""]; if (p.categorie) t.append(mk("span","tag "+c[1],c[0]));
+    const v=VERD[p.verdict]; if (v) t.append(mk("span","tag "+v[1],v[0]));
+    if (p.glucides_h) t.append(mk("span","tag",`~${p.glucides_h} g/h`));
+    t.append(btnModif(() => formulaire($("f-proto"), "Modifier le protocole", CH_PROTO, p, "/api/protocole", "/api/protocole-supprimer")));
+    r.append(t);
+    const dl=mk("dl");
+    if (p.date){ dl.append(mk("dt",null,"Date")); dl.append(mk("dd",null,fmtDate(p.date,{day:"2-digit",month:"2-digit",year:"numeric"}))); }
+    for (const [l,x] of [["Prévu",p.prevu],["Réalisé",p.realise],["Retour",p.notes]]) if (x){ dl.append(mk("dt",null,l)); dl.append(mk("dd",null,x)); }
+    if (p.activity_id){ dl.append(mk("dt",null,"Course")); const dd=mk("dd"); const a=mk("a",null,p.course_nom); a.href="/sortie.html?id="+encodeURIComponent(p.activity_id); dd.append(a); dl.append(dd); }
+    r.append(dl); box.append(r);
+  }
+  if (!d.protocoles.length) box.append(mk("div","muted","Aucun protocole. Note ce que tu prends avant, pendant et après tes courses, puis ton retour d'expérience."));
+  const tb=$("prod");
+  for (const x of d.produits){
+    const tr=document.createElement("tr");
+    const n=mk("td"); n.append(mk("div",null,`${x.marque} ${x.nom}`)); if (x.format_g) n.append(mk("div","muted",`${x.format_g} g`)); tr.append(n);
+    tr.append(mk("td","n",x.glucides_g!=null?`${x.glucides_g} g`:"–")); tr.append(mk("td","n",x.cafeine_mg?`${x.cafeine_mg} mg`:"–")); tr.append(mk("td",null,x.autres||""));
+    const ta = mk("td"); ta.append(btnModif(() => formulaire($("f-prod"), "Modifier le produit", CH_PROD, x, "/api/produit", "/api/produit-supprimer"))); tr.append(ta);
+    tb.append(tr);
+  }
+  const rp=$("reperes");
+  for (const t of d.reperes) rp.append(mk("div",null,"· "+t));
+  $("modif-rep").onclick = () => {
+    const box = $("f-rep"); box.textContent = "";
+    const f = mk("form","saisie"); f.onsubmit = (ev) => ev.preventDefault(); f.append(mk("span","l","Un repère par ligne (12 au plus)"));
+    const ta = document.createElement("textarea"); ta.rows = 6; ta.value = d.reperes.join("\n"); f.append(ta);
+    const act = mk("div","actions"), msg = mk("div","msg"); const ok = mk("button","b-act p","Enregistrer"); ok.type = "button";
+    ok.onclick = async () => { try { await envoyer("/api/reperes", {lignes: ta.value.split("\n")}); location.reload(); } catch(e){ msg.textContent = e.message; msg.className = "msg ko"; } };
+    const an = mk("button","b-act","Annuler"); an.type = "button"; an.onclick = () => { box.textContent = ""; };
+    act.append(ok, an, msg); f.append(act); box.append(f); ta.focus();
+  };
+} catch(e){ erreur(e); } })();
+
+// --- Corps (balance Withings) : deux courbes à un seul axe chacune (poids, muscle), moyenne 7 j + pesées du jour
+var CORPS = null, PLAGE = 90;  // var : lu par montrerVue avant cette ligne
+const kg = (v, d = 1) => v == null ? "–" : v.toFixed(d).replace(".", ",");
+const signe = (v, d = 1) => v == null ? "" : (v > 0 ? "+" : "") + kg(v, d);
+const jourFr = (j, o) => new Date(j + "T12:00:00").toLocaleDateString("fr-FR", o || {day:"numeric", month:"short", year:"numeric"});
+const SVGNS = "http://www.w3.org/2000/svg";
+const sv = (tag, at) => { const e = document.createElementNS(SVGNS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
+
+function courbe(box, serie, cle, cle7, unite, titre){
+  box.textContent = "";
+  const pts = serie.filter((x) => x[cle] != null);
+  if (pts.length < 2){ box.append(mk("div", "muted", "Pas assez de mesures sur cette période.")); return; }
+  const W = Math.max(320, box.clientWidth || 600), H = 230, g = {l: 44, r: 12, t: 12, b: 26};
+  const t0 = Date.parse(pts[0].jour), t1 = Date.parse(pts[pts.length - 1].jour) || t0 + 1;
+  const vals = pts.flatMap((x) => [x[cle], x[cle7]]).filter((v) => v != null);
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = Math.max(0.3, (hi - lo) * 0.12); lo -= pad; hi += pad;
+  const X = (j) => g.l + (Date.parse(j) - t0) / Math.max(1, t1 - t0) * (W - g.l - g.r);
+  const Y = (v) => g.t + (hi - v) / (hi - lo) * (H - g.t - g.b);
+  const s = sv("svg", {viewBox: `0 0 ${W} ${H}`, width: "100%", height: H, role: "img", "aria-label": titre});
+  const pas = (hi - lo) / 4;
+  for (let i = 0; i <= 4; i++){ const v = lo + pas * i, y = Y(v);
+    s.append(sv("line", {x1: g.l, x2: W - g.r, y1: y, y2: y, class: "grille"}));
+    const t = sv("text", {x: g.l - 6, y: y + 4, "text-anchor": "end", class: "axe"}); t.textContent = kg(v); s.append(t); }
+  const mois = new Set(); const span = (t1 - t0) / 864e5;
+  for (const x of pts){ const m = x.jour.slice(0, 7); const d = x.jour.slice(8, 10);
+    if (mois.has(m)) continue; mois.add(m);
+    if (span > 400 && !["01", "04", "07", "10"].includes(m.slice(5))) continue;
+    const t = sv("text", {x: X(m + "-01") < g.l ? g.l : X(m + "-01"), y: H - 8, class: "axe"});
+    t.textContent = new Date(m + "-15T12:00:00").toLocaleDateString("fr-FR", span > 400 ? {month: "short", year: "2-digit"} : {month: "short"}); s.append(t); }
+  for (const x of pts) s.append(sv("circle", {cx: X(x.jour), cy: Y(x[cle]), r: pts.length > 200 ? 1.6 : 2.4, class: "brut"}));
+  const d7 = pts.filter((x) => x[cle7] != null).map((x, i) => (i ? "L" : "M") + X(x.jour).toFixed(1) + " " + Y(x[cle7]).toFixed(1)).join(" ");
+  s.append(sv("path", {d: d7, class: "ligne"}));
+  const vl = sv("line", {y1: g.t, y2: H - g.b, class: "curseur", visibility: "hidden"});
+  const pt = sv("circle", {r: 4.5, class: "point", visibility: "hidden"});
+  s.append(vl, pt);
+  const zone = sv("rect", {x: g.l, y: g.t, width: W - g.l - g.r, height: H - g.t - g.b, fill: "transparent"}); s.append(zone);
+  const bulle = mk("div", "bulle"); bulle.hidden = true;
+  const montrer = (ev) => {
+    const r = s.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+    let best = pts[0]; for (const x of pts) if (Math.abs(X(x.jour) - px) < Math.abs(X(best.jour) - px)) best = x;
+    const cx = X(best.jour), cy = Y(best[cle7] ?? best[cle]);
+    for (const [e, a] of [[vl, {x1: cx, x2: cx}], [pt, {cx, cy}]]){ for (const k in a) e.setAttribute(k, a[k]); e.setAttribute("visibility", "visible"); }
+    bulle.innerHTML = `<b>${jourFr(best.jour, {weekday: "short", day: "numeric", month: "short", year: "numeric"})}</b>` +
+      `<div>Moyenne 7 j : <span class="mono">${kg(best[cle7], 2)} ${unite}</span></div><div>Pesée (${best.heure}) : <span class="mono">${kg(best[cle], 2)} ${unite}</span></div>` +
+      (best.mg_pct != null ? `<div>Masse grasse : <span class="mono">${kg(best.mg_pct)} %</span></div>` : "");
+    bulle.hidden = false;
+    const bx = cx * r.width / W; bulle.style.left = Math.min(r.width - 190, Math.max(0, bx + 12)) + "px"; bulle.style.top = "8px";
+  };
+  zone.addEventListener("pointermove", montrer); zone.addEventListener("pointerdown", montrer);
+  zone.addEventListener("pointerleave", () => { vl.setAttribute("visibility", "hidden"); pt.setAttribute("visibility", "hidden"); bulle.hidden = true; });
+  box.append(s, bulle);
+}
+
+function dessinerCorps(){
+  const d = CORPS, v = $("v-corps-contenu"); v.textContent = "";
+  if (!d.connecte || !d.resume){
+    const c = mk("section", "card"); c.append(mk("h2", null, "Balance Withings"));
+    c.append(mk("p", null, d.connecte ? "Connecté, mais aucune pesée en base pour l'instant. Lance une synchro (⟳) ou : python cockpit.py withings --complet"
+                                      : "Pas encore connectée. Dans le Terminal, dans le dossier du cockpit : python cockpit.py withings-connecter"));
+    if (d.synchro && d.synchro.statut === "echec") c.append(mk("p", "manque", "Dernière synchro en échec : " + d.synchro.message));
+    v.append(c); return;
+  }
+  const r = d.resume, dn = r.dernier;
+  const kp = mk("div", "resume");
+  for (const [l, val, sous] of [
+    ["Poids, moyenne 7 j", kg(dn.poids_7j) + " kg", r.delta_poids_28j != null ? `${signe(r.delta_poids_28j)} kg sur 28 j` : ""],
+    ["Muscle, moyenne 7 j", kg(dn.muscle_7j) + " kg", r.delta_muscle_28j != null ? `${signe(r.delta_muscle_28j)} kg sur 28 j` : ""],
+    ["Masse grasse (dernière)", kg(dn.mg_pct) + " %", "bioimpédance"],
+    ["FC debout", dn.fc_debout != null ? Math.round(dn.fc_debout) + " bpm" : "–", "à la pesée"],
+    ["Dernière pesée", jourFr(dn.jour, {day: "numeric", month: "short"}) + " · " + dn.heure, `${kg(dn.poids)} kg`]]){
+    const k = mk("div", "kpi"); k.append(mk("div", "l", l), mk("div", "v", val)); if (sous) k.append(mk("div", "l", sous)); kp.append(k); }
+  v.append(kp);
+  const filtres = mk("div", "bascule"); filtres.setAttribute("aria-label", "Période");
+  for (const [n, l] of [[90, "3 mois"], [365, "1 an"], [0, "Tout"]]){
+    const b = mk("button", PLAGE === n ? "on" : null, l); b.type = "button"; b.onclick = () => { PLAGE = n; dessinerCorps(); }; filtres.append(b); }
+  v.append(filtres);
+  const fin = Date.parse(dn.jour), serie = PLAGE ? d.jours.filter((x) => fin - Date.parse(x.jour) <= PLAGE * 864e5) : d.jours;
+  const grille = mk("div", "grid");
+  for (const [cle, cle7, titre] of [["poids", "poids_7j", "Poids (kg)"], ["muscle", "muscle_7j", "Masse musculaire (kg)"]]){
+    const c = mk("section", "card graphe"); c.append(mk("h2", null, titre));
+    const leg = mk("div", "leg"); leg.innerHTML = '<span><i class="l"></i>moyenne 7 j</span><span><i class="p"></i>pesée</span>'; c.append(leg);
+    const b = mk("div", "trace"); c.append(b); grille.append(c);
+    requestAnimationFrame(() => courbe(b, serie, cle, cle7, "kg", titre));
+  }
+  v.append(grille);
+  const t = mk("section", "card"); t.style.marginTop = "14px"; t.append(mk("h2", null, "Dernières pesées (toutes, y compris celles écartées)"));
+  const tab = mk("table", "tbl"); tab.innerHTML = '<thead><tr><th>Date</th><th class="n">Poids</th><th class="n">MG</th><th class="n">Muscle</th><th>Statut</th></tr></thead>';
+  const tb = mk("tbody");
+  for (const m of d.dernieres){
+    const tr = mk("tr");
+    tr.append(mk("td", null, jourFr(m.date_heure.slice(0, 10), {weekday: "short", day: "numeric", month: "short"}) + " · " + m.date_heure.slice(11, 16)),
+      mk("td", "n", kg(m.poids_kg) + " kg"), mk("td", "n", m.mg_pct != null ? kg(m.mg_pct) + " %" : "–"), mk("td", "n", m.muscle_kg != null ? kg(m.muscle_kg) + " kg" : "–"));
+    const st = mk("td"); st.append(mk("span", "tag " + (m.ecartee ? "warn" : "ok"), m.ecartee ? "écartée" : "retenue"));
+    if (m.motif_ecart) st.append(mk("div", "muted", m.motif_ecart)); tr.append(st); tb.append(tr);
+  }
+  tab.append(tb); const wrap = mk("div"); wrap.style.overflowX = "auto"; wrap.append(tab); t.append(wrap); v.append(t);
+  v.append(mk("p", "muted note-corps", `${r.nb_jours} jours pesés depuis le ${jourFr(r.premiere_date)} · ${r.nb_ecartees} pesées écartées (autre membre du foyer ou attribution ambiguë). ` +
+    "La masse grasse et la masse musculaire viennent de la bioimpédance : elles bougent avec l'hydratation et le glycogène. Lis la tendance, jamais un jour isolé."));
+}
+let CORPS_TIMER = null;
+addEventListener("resize", () => { if (!CORPS || $("v-corps").hidden) return; clearTimeout(CORPS_TIMER); CORPS_TIMER = setTimeout(dessinerCorps, 150); });
+(async () => { try { CORPS = await api("/api/corps"); dessinerCorps(); } catch(e){ erreur(e); } })();
+</script>
+<script src="/suivi.js" defer></script>
+</body>
+</html>

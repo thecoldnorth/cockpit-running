@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réglages · Cockpit</title>
+<link rel="icon" type="image/svg+xml" href="/icone.svg">
+<link rel="apple-touch-icon" href="/icone-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#15181d">
+<script src="/dates.js"></script>
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--panel-2:#f0f2f5;--ink:#15181d;--muted:#6a717d;--line:#e2e5ea;--accent:#e4572e;--accent-soft:#fbe3db;--chip:#eef0f3;
+  --ok:#1f9d55;--ok-soft:#e3f5ea;--warn:#9a6b00;--warn-soft:#fff3d6;--ko:#b33;--ko-soft:#fde7e7;--blue:#2f6fd6;--blue-soft:#e3edfb;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1115;--panel:#171a20;--panel-2:#1d2129;--ink:#e8eaed;--muted:#8b93a1;--line:#262b34;--accent:#ff6a3d;--accent-soft:#3a2219;--chip:#222731;
+  --ok-soft:#173023;--ok:#6fdc9c;--warn-soft:#33290f;--warn:#f0c35a;--ko-soft:#3a1d1d;--ko:#ff8f8f;--blue:#6aa8ff;--blue-soft:#1a2740}}
+:root[data-theme="dark"]{--bg:#0f1115;--panel:#171a20;--panel-2:#1d2129;--ink:#e8eaed;--muted:#8b93a1;--line:#262b34;--accent:#ff6a3d;--accent-soft:#3a2219;--chip:#222731;
+  --ok-soft:#173023;--ok:#6fdc9c;--warn-soft:#33290f;--warn:#f0c35a;--ko-soft:#3a1d1d;--ko:#ff8f8f;--blue:#6aa8ff;--blue-soft:#1a2740}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:18px;margin:0;letter-spacing:.02em}h1 b{color:var(--accent)}
+.nav{display:flex;gap:4px;margin-left:8px;flex-wrap:wrap}.nav a{color:var(--muted);text-decoration:none;font-size:13px;padding:5px 10px;border-radius:8px}
+.nav a.on{background:var(--panel);color:var(--ink);border:1px solid var(--line)}.nav a:hover{color:var(--ink)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px;font-weight:600}
+.tag{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:99px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.warn{background:var(--warn-soft);color:var(--warn)}.tag.ko{background:var(--ko-soft);color:var(--ko)}
+.tag.a{background:var(--accent-soft);color:var(--accent)}.tag.b{background:var(--blue-soft);color:var(--blue)}
+.err{background:var(--ko-soft);color:var(--ko);padding:12px 14px;border-radius:10px;display:none;margin-bottom:12px}
+.muted{color:var(--muted)}.mono{font-family:var(--mono)}
+
+
+.cp-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 16px;margin:12px 0}
+.rg label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.rg input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);font:13px var(--sans)}
+.rg .aide{font-size:11.5px;color:var(--muted);margin-top:3px}
+.rg h3{margin:0 0 4px;font-size:15px}.rg p{margin:0 0 6px;color:var(--muted);font-size:13px;max-width:72ch}
+.rg .ok-m{background:var(--ok-soft);color:var(--ok);padding:10px 14px;border-radius:10px;margin-top:12px;display:none}
+.rg .accueil{background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;margin-bottom:14px;display:none}
+button.go{background:var(--accent);color:#fff;border:0;border-radius:9px;padding:8px 14px;font:600 12.5px var(--sans);cursor:pointer}
+button.go:disabled{opacity:.4;cursor:not-allowed}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>COCKPIT <b>RUNNING</b></h1><nav class="nav"><a href="/">Accueil</a><a href="/plans.html">Constructeur de plan</a><a href="/explorer.html">Data Analytique</a><a href="/hall.html">Hall of Fame</a><a href="/sante.html">Santé · Nutrition</a><a href="/reglages.html" class=on>Réglages</a></nav></header>
+  <div class="err" id="err"></div>
+  <section class="card rg" id="reglages">
+    <div class="accueil" id="rg-accueil"><b>Bienvenue.</b> Avant de commencer, renseigne tes repères : le cockpit s'en sert pour les allures, les zones de fréquence cardiaque et le constructeur de plan. Tu pourras tout modifier plus tard.</div>
+    <h3>Tes repères</h3>
+    <p>Ces valeurs restent sur cet ordinateur, dans <span class="mono">data/referentiel/reglages.json</span>.</p>
+    <div class="cp-grille">
+      <div><label for="rg-prenom">Prénom (facultatif)</label><input type="text" id="rg-prenom" maxlength="30" autocomplete="off"><div class="aide">Utilisé dans les messages du coach IA.</div></div>
+      <div><label for="rg-age">Âge (facultatif)</label><input type="number" id="rg-age" min="14" max="90" step="1"></div>
+      <div><label for="rg-vma">VMA (km/h)</label><input type="number" id="rg-vma" min="10" max="25" step="0.1"><div class="aide">Vitesse maximale aérobie, issue d'un test (Vameval, demi-Cooper). Pas de test ? Mets une estimation prudente : le constructeur de plan sait aussi partir d'un chrono récent.</div></div>
+      <div><label for="rg-fc">Fréquence cardiaque max (bpm)</label><input type="number" id="rg-fc" min="140" max="230" step="1"><div class="aide">Mesurée sur un effort maximal, sinon la valeur la plus haute vue en course.</div></div>
+      <div><label for="rg-cible">Volume habituel (km / semaine)</label><input type="number" id="rg-cible" min="5" max="200" step="1"><div class="aide">Sert de référence pour juger tes semaines.</div></div>
+    </div>
+    <div id="rg-profil-box">
+      <h3>Ce que ton coach doit savoir (facultatif)</h3>
+      <p>Objectifs et courses prévues, blessures passées, matériel, contraintes de semaine. Le coach IA le lit à chaque échange. Sans coach IA, ce texte reste simplement une fiche pour toi.</p>
+      <textarea id="rg-profil" rows="6" maxlength="3000" style="width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);font:13px var(--sans);resize:vertical" placeholder="ex. Objectif : semi en 1h45 en avril. Tendinite d'Achille en 2025, résolue. Je cours le mardi, jeudi et dimanche."></textarea>
+    </div>
+    <div id="rg-profil-main" class="muted" style="display:none;font-size:13px;margin:8px 0">Ton dossier athlète est géré à la main (<span class="mono">data/referentiel/mon-profil.md</span>) : le cockpit n'y touche pas.</div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><button class="go" id="rg-ok" type="button">Enregistrer</button><span class="tag" id="rg-coach"></span></div>
+    <div class="ok-m" id="rg-msg"></div>
+  </section>
+</div>
+<script>
+"use strict";
+const VERSION_API_ATTENDUE = 29;
+const $ = (id) => document.getElementById(id);
+(() => { try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch(e){} })();
+async function api(url, corps){
+  const r = await fetch(url, corps ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(corps)} : {cache:"no-store"});
+  const d = await r.json(); if (d.erreur) throw new Error(d.erreur);
+  if ((d.version_api||0) < VERSION_API_ATTENDUE) throw new Error("le serveur tourne sur une ancienne version du code. Arrête-le (Ctrl+C) et relance : python cockpit.py serve");
+  return d;
+}
+const erreur = (e) => { $("err").textContent = "Erreur : " + e.message; $("err").style.display = "block"; };
+const num = (id) => { const v = $(id).value; return v === "" ? null : Number(v); };
+function remplir(d){
+  $("rg-prenom").value = d.prenom || ""; $("rg-age").value = d.age || "";
+  $("rg-vma").value = d.ok ? d.vma_kmh : ""; $("rg-fc").value = d.fcmax; $("rg-cible").value = d.cible_hebdo_km;
+  $("rg-accueil").style.display = d.ok ? "none" : "block";
+  $("rg-profil").value = d.profil || ""; $("rg-profil-box").style.display = d.profil_a_la_main ? "none" : "block"; $("rg-profil-main").style.display = d.profil_a_la_main ? "block" : "none";
+  const c = $("rg-coach"); c.textContent = d.coach_ia ? "Coach IA : disponible" : "Coach IA : non configuré, tout le reste fonctionne"; c.className = "tag " + (d.coach_ia ? "ok" : "");
+}
+$("rg-ok").onclick = async () => {
+  $("err").style.display = "none"; $("rg-msg").style.display = "none";
+  try {
+    const d = await api("/api/reglages", {prenom:$("rg-prenom").value.trim(), age:num("rg-age"), vma_kmh:num("rg-vma"), fcmax:num("rg-fc"), cible_hebdo_km:num("rg-cible"), profil: $("rg-profil-box").style.display === "none" ? null : $("rg-profil").value});
+    remplir(d); const m = $("rg-msg"); m.textContent = "Réglages enregistrés. Tu peux construire ton premier plan dans Constructeur de plan."; m.style.display = "block";
+  } catch(e){ erreur(e); }
+};
+(async () => { try { remplir(await api("/api/reglages")); } catch(e){ erreur(e); } })();
+</script>
+<script src="/suivi.js" defer></script>
+</body>
+</html>

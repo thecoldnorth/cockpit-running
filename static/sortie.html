@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Détail sortie</title>
+<link rel="icon" type="image/svg+xml" href="/icone.svg">
+<link rel="apple-touch-icon" href="/icone-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#15181d">
+<script src="/dates.js"></script>
+<style>
+:root{
+  --bg:#f4f5f7; --panel:#fff; --panel-2:#f0f2f5; --ink:#15181d; --muted:#6a717d; --line:#e2e5ea;
+  --accent:#e4572e; --accent-soft:#fbe3db; --fc:#2f6fd6; --alt:#c9ced6; --cad:#3b7dd8; --chip:#eef0f3;
+  --z1:#9aa5b1; --z2:#3b7dd8; --z3:#1f9d55; --z4:#e0a100; --z5:#d64545;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f1115; --panel:#171a20; --panel-2:#1d2129; --ink:#e8eaed; --muted:#8b93a1; --line:#262b34;
+  --accent:#ff6a3d; --accent-soft:#3a2219; --fc:#6aa8ff; --alt:#2c323c; --cad:#6aa5ff; --chip:#222731; } }
+:root[data-theme="dark"]{
+  --bg:#0f1115; --panel:#171a20; --panel-2:#1d2129; --ink:#e8eaed; --muted:#8b93a1; --line:#262b34;
+  --accent:#ff6a3d; --accent-soft:#3a2219; --fc:#6aa8ff; --alt:#2c323c; --cad:#6aa5ff; --chip:#222731; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+a{color:var(--accent);text-decoration:none}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:6px;font-size:12.5px;color:var(--muted)}
+h1{font-size:22px;margin:4px 0 4px;line-height:1.25}
+.meta{color:var(--muted);font-size:13px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tag{display:inline-block;font-size:11px;padding:3px 9px;border-radius:99px;background:var(--chip);color:var(--muted)}
+.tag.t{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-top:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px;font-weight:600}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media (max-width:900px){.c3,.c4,.c5,.c7,.c8{grid-column:span 12}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.kpi{background:var(--panel-2);border-radius:10px;padding:10px 12px}
+.kpi .l{font-size:11.5px;color:var(--muted)} .kpi .v{font:600 19px/1.25 var(--mono)} .kpi .v small{font-size:11px;color:var(--muted);font-weight:500}
+svg text{fill:var(--muted);font:10.5px var(--sans)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.chart{position:relative}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:12px var(--mono);white-space:nowrap;display:none;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+.tbl td{padding:6px 6px;border-bottom:1px solid var(--line)}
+.tbl td.n,.tbl th.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+.tbl tr.rest td{color:var(--muted)}
+.tbl tr.active td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.scroll{max-height:460px;overflow:auto}
+.barre{height:7px;background:var(--panel-2);border-radius:4px;overflow:hidden;min-width:60px}
+.barre i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.zone{display:grid;grid-template-columns:90px 1fr 70px;gap:10px;align-items:center;margin:7px 0;font-size:12.5px}
+.zone .b{height:12px;background:var(--panel-2);border-radius:6px;overflow:hidden}.zone .b i{display:block;height:100%}
+.zone .n{text-align:right;font-family:var(--mono);color:var(--muted)}
+.deb{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.why{font-size:12px;color:var(--muted);margin-top:10px}
+.vent{display:flex;gap:16px;align-items:center}
+.vk{font:11px var(--mono);padding:1px 6px;border-radius:99px;white-space:nowrap}
+.vk.face{background:var(--accent-soft);color:var(--accent)}.vk.dos{background:#e3f5ea;color:#1b7a43}.vk.cote{background:var(--panel-2);color:var(--muted)}
+.vsyn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.vsyn div{background:var(--panel-2);border-radius:8px;padding:7px 9px;font-size:12px}.vsyn b{display:block;font:600 14px var(--mono)}
+.err{background:var(--accent-soft);color:var(--accent);padding:12px 14px;border-radius:10px;display:none;margin-top:12px}
+.vide{color:var(--muted);font-size:13px}
+.prog-btn{border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:5px 11px;font:600 12px var(--sans);text-decoration:none}
+.resume{font:600 15px/1.4 var(--mono);margin-bottom:12px;padding:10px 12px;background:var(--accent-soft);color:var(--accent);border-radius:10px}
+.tbl.st td.ph{font-weight:600;white-space:nowrap}.tbl.st tr.spe td.ph{color:var(--accent)}
+.reps{display:flex;gap:3px;align-items:flex-end;height:26px}.reps i{display:block;width:7px;background:var(--accent);border-radius:2px;opacity:.85}
+.nav{display:flex;gap:4px;margin-left:8px}.nav a{color:var(--muted);text-decoration:none;font-size:13px;padding:5px 10px;border-radius:8px}
+.nav a.on{background:var(--panel);color:var(--ink);border:1px solid var(--line)}.nav a:hover{color:var(--ink)}
+.lien-guide{font-size:12.5px;font-weight:700;color:#2a1c00;background:#ffc233;text-decoration:none;border:1px solid #e9a800;border-radius:99px;padding:4px 12px;box-shadow:0 1px 3px rgba(233,168,0,.35)}
+.lien-guide:hover{background:#ffb000;color:#1a1100}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="/">← Accueil</a><nav class="nav"><a href="/">Accueil</a><a href="/plans.html">Constructeur de plan</a><a href="/explorer.html">Data Analytique</a><a href="/hall.html">Hall of Fame</a><a href="/sante.html">Santé · Nutrition</a><a href="/reglages.html">Réglages</a></nav><a class="lien-guide" href="/guide.html" target="_blank" rel="noopener" title="Guide d'utilisation du cockpit (nouvel onglet)">User guide</a><span id="src"></span></div>
+  <h1 id="titre">Chargement…</h1>
+  <div class="meta" id="meta"></div>
+  <div class="err" id="err"></div>
+
+  <div class="grid">
+    <section class="card c12"><div class="kpis" id="kpis"></div></section>
+
+    <section class="card c12" id="card-structure" style="display:none">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><h2 style="margin:0">Structure de la séance</h2><span style="flex:1"></span>
+        <a id="btn-prog" class="prog-btn" href="#">Programmer cette séance</a></div>
+      <div class="resume" id="st-resume"></div>
+      <table class="tbl st"><thead><tr><th>Phase</th><th>Contenu</th><th class="n">Allure moy.</th><th class="n">Plage</th><th class="n">FC moy</th><th>Répétitions</th><th class="n">Allure récup</th></tr></thead><tbody id="st-blocs"></tbody></table>
+    </section>
+
+    <section class="card c12">
+      <h2>Allure, FC et altitude</h2>
+      <div class="legend"><span><i style="background:var(--accent)"></i>Allure (lissée 15 s)</span><span><i style="background:var(--fc)"></i>FC</span><span><i style="background:var(--alt);height:8px"></i>Altitude</span><span id="axe-x"></span></div>
+      <div class="chart" id="chart-wrap"><svg id="chart" viewBox="0 0 1000 300" width="100%" preserveAspectRatio="none"></svg><div class="tip" id="tip"></div></div>
+      <div class="vide" id="pas-de-points" style="display:none">Pas de détail seconde par seconde pour cette sortie (saisie manuelle ou fichier absent).</div>
+    </section>
+
+    <section class="card c4" id="card-zones"><h2>Temps par zone FC <span id="fcmax" style="text-transform:none;letter-spacing:0"></span></h2><div id="zones"></div></section>
+    <section class="card c4" id="card-debrief"><h2>Débrief</h2><div id="debrief"></div></section>
+    <section class="card c4" id="card-meteo"><h2>Météo (prévision Strava)</h2><div id="meteo"></div></section>
+
+    <section class="card c5"><h2>Splits au km</h2><div class="scroll"><table class="tbl"><thead><tr><th>Km</th><th class="n">Temps</th><th></th><th class="n">FC</th><th class="n" id="th-vent" style="display:none">Vent</th></tr></thead><tbody id="km"></tbody></table></div></section>
+    <section class="card c7"><h2>Laps <span id="nb-laps" style="text-transform:none;letter-spacing:0"></span></h2><div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>Étape</th><th class="n">Dist.</th><th class="n">Temps</th><th class="n">Allure</th><th class="n">FC moy</th><th class="n">FC max</th><th class="n">Cad.</th></tr></thead><tbody id="laps"></tbody></table></div></section>
+  </div>
+</div>
+<script>
+"use strict";
+const VERSION_API_ATTENDUE = 16;
+const verifierVersion = (d) => { if ((d.version_api || 0) < VERSION_API_ATTENDUE) throw new Error("le serveur tourne sur une ancienne version du code. Arrête-le (Ctrl+C) et relance : python cockpit.py serve"); };
+const $ = (id) => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const svgEl = (t, a={}, txt) => { const e=document.createElementNS(NS,t); for (const [k,v] of Object.entries(a)) e.setAttribute(k,v); if (txt!=null) e.textContent=txt; return e; };
+const fmtAllure = (s) => s ? `${Math.floor(s/60)}'${String(Math.round(s%60)).padStart(2,"0")}` : "–";
+const fmtDuree = (s) => { if(s==null) return "–"; s=Math.round(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60;
+  return h ? `${h}:${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}` : `${m}:${String(x).padStart(2,"0")}`; };
+const JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+const ETAPES = {warmup:"Échauffement", active:"Actif", recovery:"Récup", rest:"Repos", cooldown:"Retour au calme", interval:"Auto"};
+const ZONES = ["Z1 récup","Z2 EF","Z3 tempo","Z4 seuil","Z5 VMA"];
+const DIRS = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"];
+(() => { try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch(e){} })();
+
+function kpi(box, l, v, u){ const d=document.createElement("div"); d.className="kpi";
+  const a=document.createElement("div"); a.className="l"; a.textContent=l; const b=document.createElement("div"); b.className="v"; b.textContent=v ?? "–";
+  if (u && v!=null && v!=="–"){ const s=document.createElement("small"); s.textContent=" "+u; b.append(s); } d.append(a,b); box.append(d); }
+
+function entete(d){
+  const a = d.activite; document.title = (a.nom || "Sortie") + " · Cockpit";
+  $("titre").textContent = a.nom || a.type;
+  const dt = new Date(a.date_debut);
+  const m = $("meta"); m.innerHTML = "";
+  const date = document.createElement("span"); date.textContent = `${JOURS[dt.getDay()]} ${dt.toLocaleDateString("fr-FR")} · ${a.date_debut.slice(11,16)}`; m.append(date);
+  if (d.type_seance){ const t=document.createElement("span"); t.className="tag t"; t.textContent=d.type_libelle; t.title=`Détection auto : ${d.type_pourquoi}`; m.append(t); }
+  if (a.te_label){ const t=document.createElement("span"); t.className="tag"; t.textContent=`Effet Garmin : ${a.te_label}`; m.append(t); }
+  if (a.workout_id){ const t=document.createElement("span"); t.className="tag"; t.textContent="Séance structurée"; m.append(t); }
+  if (a.capteur_fc){ const t=document.createElement("span"); t.className="tag"; const b=a.capteur_fc==="brassard";
+    t.textContent = b ? "FC : brassard" : "FC : poignet"; t.title = b ? "Capteur de FC externe déclaré par Garmin" : "Aucun capteur externe déclaré par Garmin : FC optique du poignet"; m.append(t); }
+  $("src").textContent = a.nom_garmin && a.nom_garmin !== a.nom ? `· Nom d'origine : « ${a.nom_garmin} »` : "";
+  const k = $("kpis"); k.innerHTML = "";
+  kpi(k,"Distance", a.distance_m ? (a.distance_m/1000).toFixed(2) : null, "km");
+  kpi(k,"Durée", fmtDuree(a.duree_s));
+  kpi(k,"Allure moy.", a.allure_moy_s_km ? fmtAllure(a.allure_moy_s_km) : null, "/km");
+  kpi(k,"FC moy / max", a.fc_moy ? `${Math.round(a.fc_moy)} / ${Math.round(a.fc_max||0)}` : null, "bpm");
+  kpi(k,"% FCmax moy.", a.fc_moy ? Math.round(a.fc_moy/d.fcmax*100) : null, "%");
+  kpi(k,"Cadence", a.cadence_moy_spm ? Math.round(a.cadence_moy_spm) : null, "ppm");
+  kpi(k,"D+", a.denivele_pos_m != null ? Math.round(a.denivele_pos_m) : null, "m");
+  kpi(k,"TE aéro / anaéro", a.te_aerobie != null ? `${a.te_aerobie.toFixed(1)} / ${(a.te_anaerobie||0).toFixed(1)}` : null);
+  kpi(k,"Charge Garmin", a.charge_garmin ? Math.round(a.charge_garmin) : null);
+  kpi(k,"VO2max", a.vo2max);
+}
+
+function graphe(d){
+  const S = d.serie, c = d.serie_colonnes, I = Object.fromEntries(c.map((n,i)=>[n,i]));
+  if (!S.length){ $("chart-wrap").style.display="none"; $("pas-de-points").style.display="block"; return; }
+  const parDist = S.filter(p=>p[I.distance_m]!=null).length > S.length*0.8 && d.activite.type !== "treadmill_running";
+  const X = parDist ? (p)=>p[I.distance_m]/1000 : (p)=>p[I.t_s]/60;
+  $("axe-x").textContent = parDist ? "· axe : km" : "· axe : minutes";
+  const W=1000,H=300, pl=44, pr=40, pt=10, pb=22, h1=H-pb;
+  const xs=S.map(X).filter(v=>v!=null), x0=Math.min(...xs), x1=Math.max(...xs);
+  const sx=(v)=>pl+(v-x0)/((x1-x0)||1)*(W-pl-pr);
+  const al=S.map(p=>p[I.allure_s_km]).filter(v=>v!=null).sort((a,b)=>a-b);
+  const q=(arr,f)=>arr.length?arr[Math.min(arr.length-1,Math.floor(arr.length*f))]:null;
+  const aMin=Math.max(150,(q(al,.02)||200)-10), aMax=Math.min(600,(q(al,.98)||400)+10);
+  const sa=(v)=>pt+(Math.min(Math.max(v,aMin),aMax)-aMin)/((aMax-aMin)||1)*(h1-pt);   // rapide en haut
+  const fcs=S.map(p=>p[I.fc]).filter(v=>v), fMin=Math.min(...fcs)-5, fMax=Math.max(...fcs)+5;
+  const sf=(v)=>h1-(v-fMin)/((fMax-fMin)||1)*(h1-pt);
+  const alts=S.map(p=>p[I.altitude_m]).filter(v=>v!=null), zMin=Math.min(...alts), zMax=Math.max(...alts);
+  const sz=(v)=>h1-(v-zMin)/((zMax-zMin)||1)*(h1-pt)*0.35;
+  const svg=$("chart"); svg.innerHTML="";
+  if (alts.length > 1){
+    let dpath=`M${sx(X(S[0]))},${h1}`; for (const p of S) if (p[I.altitude_m]!=null && X(p)!=null) dpath+=` L${sx(X(p))},${sz(p[I.altitude_m])}`;
+    dpath+=` L${sx(X(S[S.length-1]))},${h1} Z`; svg.append(svgEl("path",{d:dpath,fill:"var(--alt)",opacity:.55}));
+  }
+  const pas = (x1-x0) > 30 ? 5 : (x1-x0) > 12 ? 2 : 1;
+  for (let v=Math.ceil(x0/pas)*pas; v<=x1; v+=pas){ svg.append(svgEl("line",{x1:sx(v),x2:sx(v),y1:pt,y2:h1,stroke:"var(--line)"})); svg.append(svgEl("text",{x:sx(v),y:H-6,"text-anchor":"middle"},v)); }
+  const pasA = (aMax-aMin) > 150 ? 60 : 30;
+  for (let v=Math.ceil(aMin/pasA)*pasA; v<=aMax; v+=pasA){ svg.append(svgEl("text",{x:pl-6,y:sa(v)+3.5,"text-anchor":"end",style:"fill:var(--accent)"},fmtAllure(v))); }
+  for (const v of [fMin+5, (fMin+fMax)/2, fMax-5]) svg.append(svgEl("text",{x:W-pr+6,y:sf(v)+3.5,style:"fill:var(--fc)"},Math.round(v)));
+  const ligne=(f,s,col,w)=>{ let pts=""; for (const p of S){ const v=f(p), x=X(p); if (v!=null && x!=null) pts+=`${sx(x)},${s(v)} `; }
+    svg.append(svgEl("polyline",{points:pts,fill:"none",stroke:col,"stroke-width":w,"stroke-linejoin":"round","vector-effect":"non-scaling-stroke"})); };
+  ligne(p=>p[I.fc]||null, sf, "var(--fc)", 1.2);
+  ligne(p=>p[I.allure_s_km], sa, "var(--accent)", 1.6);
+  const cur=svgEl("line",{y1:pt,y2:h1,stroke:"var(--muted)","stroke-dasharray":"3 3",visibility:"hidden"}); svg.append(cur);
+  const tip=$("tip"), wrap=$("chart-wrap");
+  svg.addEventListener("mousemove",(ev)=>{
+    const r=svg.getBoundingClientRect(), xv=x0+((ev.clientX-r.left)/r.width*W-pl)/(W-pl-pr)*(x1-x0);
+    let best=S[0], bd=1e9; for (const p of S){ const x=X(p); if (x!=null && Math.abs(x-xv)<bd){ bd=Math.abs(x-xv); best=p; } }
+    cur.setAttribute("x1",sx(X(best))); cur.setAttribute("x2",sx(X(best))); cur.setAttribute("visibility","visible");
+    tip.textContent = `${parDist ? X(best).toFixed(2)+" km" : fmtDuree(best[I.t_s])} · ${fmtAllure(best[I.allure_s_km])}/km · ${best[I.fc]??"–"} bpm · ${best[I.cadence_spm]??"–"} ppm` + (best[I.altitude_m]!=null ? ` · ${Math.round(best[I.altitude_m])} m` : "");
+    tip.style.display="block"; const px=(ev.clientX-r.left); tip.style.left=Math.min(px+12, r.width-tip.offsetWidth-4)+"px"; tip.style.top="6px";
+  });
+  svg.addEventListener("mouseleave",()=>{ tip.style.display="none"; cur.setAttribute("visibility","hidden"); });
+}
+
+function structure(d){
+  const st=d.structure; if (!st) return;
+  $("card-structure").style.display="block"; $("st-resume").textContent=st.resume;
+  $("btn-prog").href="/programmer.html?id="+encodeURIComponent(d.activite.activity_id);
+  const tb=$("st-blocs"); tb.innerHTML="";
+  const ligne=(ph,contenu,al,plage,fc,reps,alr,cls)=>{ const tr=document.createElement("tr"); if(cls) tr.className=cls;
+    for (const [v,c] of [[ph,"ph"],[contenu,""],[al,"n"],[plage,"n"],[fc,"n"],[reps,""],[alr,"n"]]){ const td=document.createElement("td"); if(c) td.className=c;
+      if (v instanceof Node) td.append(v); else td.textContent=v ?? "–"; tr.append(td); } tb.append(tr); };
+  const libT=(s)=>{ s=Math.round(s); return s<60?`${s}''`:`${Math.floor(s/60)}'${s%60?String(s%60).padStart(2,"0"):""}`; };
+  const km=(m)=>m>=1000?(m/1000).toFixed(1).replace(".",",")+" km":Math.round(m)+" m";
+  if (st.chauffe) ligne("Chauffe", `${libT(st.chauffe.duree_s)} · ${km(st.chauffe.distance_m)}`, fmtAllure(st.chauffe.allure_s_km), "", st.chauffe.fc_moy, "", "");
+  for (const b of st.blocs){
+    if (b.genre==="recup_serie"){ ligne("Récup", `entre séries : ${b.lib}`, "", "", "", "", "", "rest"); continue; }
+    const g=document.createElement("div"); g.className="reps";
+    const al=b.reps_detail.map(r=>r.allure_s_km).filter(x=>x), lo=Math.min(...al), hi=Math.max(...al);
+    for (const r of b.reps_detail){ const i=document.createElement("i"); i.style.height=(r.allure_s_km&&hi>lo? 30+70*(hi-r.allure_s_km)/(hi-lo) : 70)+"%";
+      i.title=`${fmtAllure(r.allure_s_km)}/km · ${r.fc_moy??"–"} bpm · ${km(r.distance_m)} en ${fmtDuree(r.duree_s)}`; g.append(i); }
+    ligne("Spécifique", (b.n>1?`${b.n} × `:"")+b.lib_effort+(b.lib_recup?` · récup ${b.lib_recup}`:""), fmtAllure(b.allure_moy_s_km),
+      b.n>1 ? `${fmtAllure(b.allure_min_s_km)} → ${fmtAllure(b.allure_max_s_km)}` : "", b.fc_moy, b.n>1?g:"", b.allure_recup_s_km?fmtAllure(b.allure_recup_s_km):"", "spe");
+  }
+  if (st.retour) ligne("Retour au calme", `${libT(st.retour.duree_s)} · ${km(st.retour.distance_m)}`, fmtAllure(st.retour.allure_s_km), "", st.retour.fc_moy, "", "");
+}
+
+function zones(d){
+  const z=d.zones_fc_s, tot=z.reduce((a,b)=>a+b,0), box=$("zones"); box.innerHTML="";
+  const bornes=[0.5,0.6,0.7,0.8,0.9,1].map(f=>Math.round(f*d.fcmax));
+  $("fcmax").textContent = `(FCmax ${d.fcmax})`;
+  if (!tot){ box.innerHTML='<div class="vide">Pas de FC enregistrée.</div>'; return; }
+  z.forEach((v,i)=>{ const r=document.createElement("div"); r.className="zone";
+    const l=document.createElement("div"); l.textContent=ZONES[i]; l.title=`${bornes[i]}-${bornes[i+1]} bpm`;
+    const b=document.createElement("div"); b.className="b"; const f=document.createElement("i"); f.style.width=(v/tot*100)+"%"; f.style.background=`var(--z${i+1})`; b.append(f);
+    const n=document.createElement("div"); n.className="n"; n.textContent=`${Math.round(v/60)}' · ${Math.round(v/tot*100)}%`;
+    r.append(l,b,n); box.append(r); });
+}
+
+function debrief(d){
+  const box=$("debrief"), b=d.debrief; box.innerHTML="";
+  if (!b){ box.innerHTML='<div class="vide">Débrief calculé pour les sorties de 15 km et plus.</div>'; return; }
+  const g=document.createElement("div"); g.className="deb"; box.append(g);
+  kpi(g,"1re moitié", fmtAllure(b.allure_1), "/km"); kpi(g,"2e moitié", fmtAllure(b.allure_2), "/km");
+  kpi(g,"Dérive", (b.derive_s_km>=0?"+":"")+Math.round(b.derive_s_km), "s/km");
+  kpi(g,"Régularité (CV km)", b.regularite_cv_pct!=null ? b.regularite_cv_pct.toFixed(1) : null, "%");
+  const w=document.createElement("div"); w.className="why";
+  w.textContent = (b.km_le_plus_rapide ? `Km le plus rapide : n°${b.km_le_plus_rapide.km} en ${fmtAllure(b.km_le_plus_rapide.duree_s)}. ` : "") +
+    (b.km_le_plus_lent ? `Le plus lent : n°${b.km_le_plus_lent.km} en ${fmtAllure(b.km_le_plus_lent.duree_s)}.` : "");
+  box.append(w);
+}
+
+function meteo(d){
+  const m=d.meteo, box=$("meteo"); box.innerHTML="";
+  if (!m){ box.innerHTML='<div class="vide">Pas de météo pour cette sortie.</div>'; return; }
+  const v=document.createElement("div"); v.className="vent";
+  const s=svgEl("svg",{viewBox:"0 0 60 60",width:64,height:64});
+  s.append(svgEl("circle",{cx:30,cy:30,r:27,fill:"none",stroke:"var(--line)"}));
+  for (const [t,a] of [["N",0],["E",90],["S",180],["O",270]]){ const rad=(a-90)*Math.PI/180; s.append(svgEl("text",{x:30+22*Math.cos(rad),y:30+22*Math.sin(rad)+3.5,"text-anchor":"middle",style:"font-size:8px"},t)); }
+  if (m.direction_vent_deg!=null){ const g=svgEl("g",{transform:`rotate(${m.direction_vent_deg+180} 30 30)`});
+    g.append(svgEl("path",{d:"M30 12 L35 26 L31 24 L31 46 L29 46 L29 24 L25 26 Z",fill:"var(--accent)"})); s.append(g); }
+  v.append(s);
+  const t=document.createElement("div"); const kmh=(x)=>x!=null?Math.round(x*3.6):"–";
+  const dir = m.direction_vent_deg!=null ? DIRS[Math.round(m.direction_vent_deg/22.5)%16] : "–";
+  t.innerHTML=""; const l1=document.createElement("div"); l1.style.font="600 18px var(--mono)"; l1.textContent=`${kmh(m.vent_ms)} km/h`;
+  const l2=document.createElement("div"); l2.style.color="var(--muted)"; l2.style.fontSize="12.5px"; l2.textContent=`rafales ${kmh(m.rafale_ms)} km/h · vent de ${dir}`;
+  const l3=document.createElement("div"); l3.style.color="var(--muted)"; l3.style.fontSize="12.5px"; l3.textContent=`${m.temperature_c ?? "–"} °C (ressenti ${m.ressentie_c ?? "–"}) · humidité ${m.humidite_pct ?? "–"} %`;
+  t.append(l1,l2,l3); v.append(t); box.append(v);
+  const vt=d.vent;
+  if (vt){
+    const g=document.createElement("div"); g.className="vsyn";
+    for (const [e,l] of [["face","Vent de face"],["dos","Vent de dos"],["cote","Vent de côté"]]){
+      const x=vt[e], c=document.createElement("div");
+      const b=document.createElement("b"); b.textContent=`${x.nb_km} km`; c.append(document.createTextNode(l)); c.append(b);
+      if (x.nb_km) c.append(document.createTextNode(`${fmtAllure(x.allure_moy_s_km)}/km · FC ${x.fc_moy ?? "–"}`));
+      c.title = x.nb_km ? `km n° ${x.liste.join(", ")}` : ""; g.append(c); }
+    box.append(g);
+    const n=document.createElement("div"); n.className="why";
+    n.textContent = "Flèche : où va le vent. Colonne « Vent » des splits : composante du vent dans ton axe de course, km par km (+ = de face). Compare la FC plus que l'allure : on tient souvent l'allure face au vent en payant en effort, et la fatigue de fin de course brouille la comparaison. Limite : un seul vent, la prévision au départ ; les rafales et les abris (immeubles) ne sont pas modélisés.";
+    box.append(n);
+  } else {
+    const n=document.createElement("div"); n.className="why"; n.textContent="La flèche indique où va le vent. Analyse par km indisponible (pas de GPS ou pas de vent pour cette sortie)."; box.append(n);
+  }
+}
+
+function tables(d){
+  const tk=$("km"); tk.innerHTML="";
+  const ds=d.km.map(k=>k.duree_s), lo=Math.min(...ds), hi=Math.max(...ds);
+  for (const k of d.km){ const tr=document.createElement("tr");
+    const c=(t,cl)=>{const td=document.createElement("td"); if(cl) td.className=cl; if (t instanceof Node) td.append(t); else td.textContent=t; tr.append(td);};
+    c(k.km); c(fmtAllure(k.duree_s),"n");
+    const b=document.createElement("div"); b.className="barre"; const i=document.createElement("i"); i.style.width=(hi>lo? 15+85*(hi-k.duree_s)/(hi-lo) : 100)+"%"; b.append(i); c(b);
+    c(k.fc ?? "–","n");
+    const v = d.vent && d.vent.par_km[k.km-1];
+    if (v){ $("th-vent").style.display=""; const sp=document.createElement("span"); sp.className="vk "+(v.exposition||"cote");
+      sp.textContent = v.exposition ? `${{face:"face",dos:"dos",cote:"côté"}[v.exposition]} ${v.comp_kmh>0?"+":""}${Math.round(v.comp_kmh)}` : "–";
+      sp.title = `cap ${v.cap ?? "?"}° · composante du vent dans l'axe : ${v.comp_kmh ?? "?"} km/h (+ = de face)`; c(sp,"n"); }
+    tk.append(tr); }
+  if (!d.km.length) tk.innerHTML='<tr><td colspan="4" class="vide">–</td></tr>';
+  const tl=$("laps"); tl.innerHTML=""; $("nb-laps").textContent=`(${d.laps.length})`;
+  for (const l of d.laps){ const tr=document.createElement("tr");
+    if (["recovery","rest"].includes(l.type_etape)) tr.className="rest"; else if (l.type_etape==="active" && l.etape_seance>0) tr.className="active";
+    const c=(t,cl)=>{const td=document.createElement("td"); if(cl) td.className=cl; td.textContent=t ?? "–"; tr.append(td);};
+    c(l.lap_index); c((ETAPES[l.type_etape]||l.type_etape||"–") + (l.etape_seance>0 ? ` · ét. ${l.etape_seance}` : ""));
+    c(l.distance_m!=null ? (l.distance_m>=1000 ? (l.distance_m/1000).toFixed(2)+" km" : Math.round(l.distance_m)+" m") : "–","n");
+    c(fmtDuree(l.duree_s),"n"); c(fmtAllure(l.allure_s_km),"n");
+    c(l.fc_moy!=null?Math.round(l.fc_moy):"–","n"); c(l.fc_max!=null?Math.round(l.fc_max):"–","n"); c(l.cadence_moy_spm!=null?Math.round(l.cadence_moy_spm):"–","n");
+    tl.append(tr); }
+  if (!d.laps.length) tl.innerHTML='<tr><td colspan="8" class="vide">Pas de laps.</td></tr>';
+}
+
+(async () => {
+  const id = new URLSearchParams(location.search).get("id");
+  try {
+    if (!id) throw new Error("paramètre id manquant");
+    const r = await fetch("/api/sortie?id=" + encodeURIComponent(id), {cache:"no-store"});
+    const d = await r.json(); if (d.erreur) throw new Error(d.erreur);
+    verifierVersion(d);
+    entete(d); structure(d); graphe(d); zones(d); debrief(d); meteo(d); tables(d);
+  } catch(e){ $("titre").textContent="Sortie introuvable"; $("err").textContent=e.message; $("err").style.display="block"; }
+})();
+</script>
+<script src="/suivi.js" defer></script>
+</body>
+</html>

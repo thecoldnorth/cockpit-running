@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Cockpit Running</title>
+<link rel="icon" type="image/svg+xml" href="/icone.svg">
+<link rel="apple-touch-icon" href="/icone-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#15181d">
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--panel-2:#f0f2f5;--ink:#15181d;--muted:#6a717d;--line:#e2e5ea;--accent:#e4572e;--accent-soft:#fbe3db;--chip:#eef0f3;
+  --ok:#1f9d55;--ok-soft:#e3f5ea;--warn:#9a6b00;--warn-soft:#fff3d6;--ko:#b33;--ko-soft:#fde7e7;--blue:#2f6fd6;--blue-soft:#e3edfb;--or:#c98a00;
+  --officiel:#1f9d55;--montre:#a87400;--mono:ui-monospace,"SF Mono",Menlo,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme: dark){:root{--bg:#0f1115;--panel:#171a20;--panel-2:#1d2129;--ink:#e8eaed;--muted:#8b93a1;--line:#262b34;--accent:#ff6a3d;--accent-soft:#3a2219;--chip:#222731;
+  --ok:#6fdc9c;--ok-soft:#173023;--warn:#f0c35a;--warn-soft:#33290f;--ko:#ff8f8f;--ko-soft:#3a1d1d;--blue:#6aa8ff;--blue-soft:#1a2740;--or:#f0c35a;--officiel:#6fdc9c;--montre:#f0c35a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-text-size-adjust:100%}
+.page{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) max(14px, env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 84px) max(14px, env(safe-area-inset-left,0px))}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+header img{width:34px;height:34px;border-radius:9px}
+header h1{font-size:17px;margin:0;letter-spacing:.02em}header h1 b{color:var(--accent)}
+header .maj{margin-left:auto;font-size:11.5px;color:var(--muted);text-align:right}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;min-width:0}
+h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:600}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.warn{background:var(--warn-soft);color:var(--warn)}.tag.ko{background:var(--ko-soft);color:var(--ko)}.tag.a{background:var(--accent-soft);color:var(--accent)}.tag.b{background:var(--blue-soft);color:var(--blue)}
+.muted{color:var(--muted)}.mono{font-family:var(--mono)}
+.vue[hidden]{display:none}
+.coach{border-color:var(--accent)}
+.coach .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:700;margin-bottom:6px}
+.coach p{margin:0 0 8px}.coach ul{margin:4px 0 8px;padding-left:18px}.coach .quand{font-size:11.5px;color:var(--muted)}
+.coach table{border-collapse:collapse;font-size:13px;margin:4px 0 8px}.coach th,.coach td{padding:3px 10px 3px 0;border-bottom:1px solid var(--line);text-align:left}
+.coach-plus summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:6px}
+.feu{display:flex;gap:10px;align-items:center}.feu i{width:22px;height:22px;border-radius:50%;flex:none}
+.feu i.vert{background:#1f9d55}.feu i.orange{background:#e0a100}.feu i.rouge{background:#d64545}.feu i.gris{background:var(--line)}
+.sig{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13.5px}.sig:last-child{border-bottom:0}
+.sig b{font-family:var(--mono);font-weight:600}.pts{font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px}.pts.p1{background:var(--warn);color:#fff}.pts.p2{background:var(--ko);color:#fff}
+.big{font:600 30px/1 var(--mono)}.big small{font-size:14px;color:var(--muted);margin-left:4px}
+.prog{height:8px;border-radius:99px;background:var(--panel-2);overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.ligne{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center}.ligne:last-child{border-bottom:0}
+.ligne .t{font-weight:600}.ligne .s{font-size:12.5px;color:var(--muted)}.ligne .d{text-align:right;font-family:var(--mono);font-size:13px;white-space:nowrap}
+.records{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rec{background:var(--panel-2);border-radius:12px;padding:10px 12px}.rec .d{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.rec .v{font:600 20px var(--mono);color:var(--montre)}.rec .v.officiel{color:var(--officiel)}.rec .s{font-size:12px;color:var(--muted)}
+.rec .p{font-size:11.5px;color:var(--muted);margin-top:4px}
+.frise{position:relative;padding:4px 0}
+.frise::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px;background:var(--muted)}
+.an{position:relative;text-align:center;margin:14px 0 8px}.an span{position:relative;background:var(--bg);padding:2px 10px;font:700 13px var(--mono);border-radius:99px;border:1px solid var(--line)}
+.ev{position:relative;width:50%;padding:4px 14px}
+.ev.m{margin-left:50%}.ev.s{text-align:right}
+.ev::before{content:"";position:absolute;top:16px;width:12px;height:12px;border-radius:50%;border:3px solid var(--bg)}
+.ev.m::before{left:-8px;background:var(--accent)}.ev.s::before{right:-8px;background:var(--blue)}
+.ev details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.ev summary{cursor:pointer;list-style:none}.ev summary::-webkit-details-marker{display:none}
+.ev .n{font-weight:700;font-size:14px}.ev .c{font:600 13px var(--mono);color:var(--montre)}.ev .c.officiel{color:var(--officiel)}.ev .c.avenir{color:var(--muted);font-style:italic;font-weight:400}
+.ev .x{font-size:12.5px;color:var(--muted);margin-top:6px}
+.seg{display:flex;background:var(--panel-2);border-radius:10px;padding:3px;gap:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;color:var(--muted);font:600 13.5px var(--sans);padding:8px 6px;border-radius:8px}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.eq .km{font:600 22px var(--mono)}.eq .barre{height:7px;border-radius:99px;background:var(--panel-2);overflow:hidden;margin-top:6px}
+.eq .barre i{display:block;height:100%;background:var(--ok)}.eq .barre i.w{background:var(--warn)}.eq .barre i.k{background:var(--ko)}
+nav.onglets{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--panel);border-top:1px solid var(--line);
+  padding:6px max(10px, env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 6px) max(10px, env(safe-area-inset-left,0px));z-index:5}
+nav.onglets a{flex:1;max-width:200px;text-align:center;text-decoration:none;color:var(--muted);font-size:12px;font-weight:600;padding:6px 0;border-radius:10px}
+nav.onglets a span{display:block;font-size:18px;line-height:1.2}
+nav.onglets a.on{color:var(--accent);background:var(--accent-soft)}
+.vide{color:var(--muted);font-size:13.5px}
+.ligne.clic{cursor:pointer;-webkit-tap-highlight-color:transparent}.ligne.clic:active{background:var(--panel-2)}
+.ligne.clic .t::after{content:" ›";color:var(--muted);font-weight:400}
+dialog.det{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:88vh;border-radius:18px 18px 0 0;background:var(--panel);color:var(--ink);
+  box-shadow:0 -6px 30px rgba(0,0,0,.25)}
+dialog.det::backdrop{background:rgba(0,0,0,.45)}
+dialog.det .in{padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 18px);overflow:auto;max-height:88vh}
+dialog.det .tete{display:flex;align-items:flex-start;gap:10px}dialog.det .tete h3{margin:0;font-size:17px;flex:1}
+dialog.det .fermer{border:0;background:var(--panel-2);color:var(--ink);width:32px;height:32px;border-radius:50%;font-size:18px;line-height:1;flex:none}
+dialog.det .meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+dialog.det .but{font-size:13.5px;color:var(--muted);margin:0 0 12px}
+.ph{border-left:4px solid var(--line);background:var(--panel-2);border-radius:10px;padding:9px 12px;margin-bottom:8px}
+.ph.chauffe{border-left-color:var(--blue)}.ph.corps{border-left-color:var(--accent)}.ph.rac{border-left-color:var(--ok)}
+.ph .lb{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--muted);margin-bottom:3px}
+.ph .l{font-size:14px;padding:2px 0}.ph .l b{font-family:var(--mono);font-weight:600}.ph .sous{margin-left:14px;border-left:2px dashed var(--line);padding-left:10px}
+.ph .r{color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="page">
+  <header><img src="/icone-180.png" alt=""><h1>COCKPIT <b>RUNNING</b></h1><div class="maj" id="maj"></div></header>
+  <main>
+    <section class="vue" id="v-accueil" aria-label="Accueil"></section>
+    <section class="vue" id="v-hall" aria-label="Hall of Fame" hidden></section>
+    <section class="vue" id="v-sante" aria-label="Santé, nutrition, équipement" hidden></section>
+  </main>
+</div>
+<dialog class="det" id="detail" aria-labelledby="det-titre"><div class="in" id="det-in"></div></dialog>
+<nav class="onglets" aria-label="Onglets">
+  <a href="#accueil" data-v="accueil"><span aria-hidden="true">◉</span>Accueil</a>
+  <a href="#hall" data-v="hall"><span aria-hidden="true">★</span>Hall of Fame</a>
+  <a href="#sante" data-v="sante"><span aria-hidden="true">✚</span>Santé</a>
+</nav>
+<script>
+"use strict";
+const D = /*DONNEES*/null;
+const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chrono = (s) => { if (s == null) return "–"; s = Math.floor(s); /* un chrono se tronque, comme sur la montre */ const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+  return h ? `${h}h${String(m).padStart(2,"0")}'${String(x).padStart(2,"0")}` : `${m}'${String(x).padStart(2,"0")}`; };
+const allure = (s) => { if (!s) return "–"; s = Math.round(s); return `${Math.floor(s/60)}'${String(s%60).padStart(2,"0")}`; };
+const dateC = (iso, o) => new Date(iso.length > 10 ? iso.replace(" ", "T") : iso + "T12:00:00").toLocaleDateString("fr-FR", o || {weekday:"short", day:"numeric", month:"short"});
+const km = (m) => (m/1000).toFixed(1).replace(".", ",");
+function md(t){
+  const blocs = esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").split(/\n{2,}/);
+  return blocs.map((b) => {
+    const l = b.split("\n");
+    if (l.length >= 2 && l.every((x) => /^\s*\|.*\|\s*$/.test(x))){
+      const cel = (x) => x.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      const r = l.filter((x) => !/^\s*\|[\s:|-]+\|\s*$/.test(x));
+      return "<table><tr>" + cel(r[0]).map((c) => "<th>" + c + "</th>").join("") + "</tr>" + r.slice(1).map((x) => "<tr>" + cel(x).map((c) => "<td>" + c + "</td>").join("") + "</tr>").join("") + "</table>";
+    }
+    if (l.every((x) => /^\s*[-•]\s+/.test(x))) return "<ul>" + l.map((x) => "<li>" + x.replace(/^\s*[-•]\s+/, "") + "</li>").join("") + "</ul>";
+    return "<p>" + l.join("<br>") + "</p>";
+  }).join("");
+}
+// --- détail d'une séance prévue (étapes au format du cockpit : warmup / interval / recovery / cooldown / repeat)
+const duree = (s) => { s = Math.round(s); if (s < 60) return s + "''"; const m = Math.floor(s/60), x = s%60; return x ? `${m}'${String(x).padStart(2,"0")}` : m + "'"; };
+const dist = (m) => m >= 1000 ? (m/1000).toLocaleString("fr-FR", {maximumFractionDigits: 2}) + " km" : Math.round(m) + " m";
+const quoi = (e) => e.duration_sec ? duree(e.duration_sec) : e.end_distance_m ? dist(e.end_distance_m) : "libre";
+const cible = (e) => e.pace_min_sec_km ? `${allure(e.pace_min_sec_km)}-${allure(e.pace_max_sec_km || e.pace_min_sec_km)}/km` : "";
+function ligneEtape(e, entreBlocs){
+  const l = mk("div", "l");
+  if (e.type === "recovery"){ l.classList.add("r"); l.textContent = `récup ${quoi(e)}${cible(e) ? " à " + cible(e) : ""}${entreBlocs ? " entre les blocs" : ""}`; return l; }
+  l.append(mk("b", null, quoi(e)));
+  if (cible(e)) l.append(document.createTextNode(` à ${cible(e)}`));
+  else if (e.type === "warmup" || e.type === "cooldown") l.append(mk("span", "r", " sans cible"));
+  if (e.pct) l.append(document.createTextNode(` (${e.pct} % VMA)`));
+  return l;
+}
+function blocEtapes(etapes, dans, dansBloc){
+  for (const [k, e] of etapes.entries()){
+    if (e.type !== "repeat"){ dans.append(ligneEtape(e, dansBloc && k === etapes.length - 1)); continue; }
+    const f = e.etapes || [];
+    // forme courte « 8 × (30'' à x / récup 30'') » quand la répétition ne contient qu'un effort et sa récup
+    if (f.length <= 2 && f[0] && f[0].type !== "repeat" && (!f[1] || f[1].type === "recovery")){
+      const l = mk("div", "l"); l.append(mk("b", null, `${e.count} × `), ...ligneEtape(f[0]).childNodes);
+      if (f[1]) l.append(mk("span", "r", ` · récup ${quoi(f[1])}`));
+      dans.append(l); continue;
+    }
+    dans.append(Object.assign(mk("div", "l"), {innerHTML: `<b>${e.count} ×</b> le bloc :`}));
+    const sous = mk("div", "sous"); blocEtapes(f, sous, true); dans.append(sous);
+  }
+}
+function ouvrirSeance(p){
+  const dlg = document.getElementById("detail"), box = document.getElementById("det-in"); box.textContent = "";
+  const tete = mk("div", "tete"); const h = mk("h3", null, p.titre); h.id = "det-titre";
+  const x = mk("button", "fermer", "×"); x.type = "button"; x.setAttribute("aria-label", "Fermer"); x.onclick = () => dlg.close();
+  tete.append(h, x); box.append(tete);
+  const meta = mk("div", "meta"); meta.append(mk("span", "tag", dateC(p.date, {weekday:"long", day:"numeric", month:"long"})));
+  if (p.duree_prevue_s) meta.append(mk("span", "tag", "≈ " + chrono(p.duree_prevue_s).replace(/'00$/, "'")));
+  if (p.distance_prevue_m) meta.append(mk("span", "tag", "≈ " + km(p.distance_prevue_m) + " km"));
+  if (p.vma) meta.append(mk("span", "tag b", `VMA ${String(p.vma).replace(".", ",")}`));
+  box.append(meta);
+  if (p.but) box.append(mk("p", "but", p.but));
+  const et = p.etapes || [];
+  if (!et.length){ box.append(mk("div", "vide", "Détail des étapes indisponible pour cette séance.")); }
+  else {
+    // phases : échauffement en tête, retour au calme en queue, le reste = corps de séance
+    let i = 0, j = et.length;
+    while (i < j && et[i].type === "warmup") i++;
+    while (j > i && et[j-1].type === "cooldown") j--;
+    for (const [cls, lb, part] of [["chauffe", "Échauffement", et.slice(0, i)], ["corps", "Corps de séance", et.slice(i, j)], ["rac", "Retour au calme", et.slice(j)]]){
+      if (!part.length) continue;
+      const ph = mk("div", "ph " + cls); ph.append(mk("div", "lb", lb)); blocEtapes(part, ph); box.append(ph);
+    }
+  }
+  if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+}
+document.getElementById("detail")?.addEventListener("click", (ev) => { if (ev.target === ev.currentTarget) ev.currentTarget.close(); });
+
+function carte(titre){ const c = mk("div", "card"); if (titre) c.append(mk("h2", null, titre)); return c; }
+
+function accueil(){
+  const v = document.getElementById("v-accueil"), a = D.accueil;
+  // coach
+  if (D.coach.length){
+    const c = carte(); c.classList.add("coach");
+    const m = D.coach[0];
+    c.append(mk("div", "lbl", m.type === "bilan" ? "Bilan de la semaine" : m.type === "debrief" ? `Débrief · ${m.nom || "sortie"}` : "Ton coach"));
+    const corps = mk("div"); corps.innerHTML = md(m.contenu); c.append(corps);
+    c.append(mk("div", "quand", dateC(m.horodatage, {weekday:"long", day:"numeric", month:"long", hour:"2-digit", minute:"2-digit"})));
+    if (D.coach.length > 1){
+      const det = mk("details", "coach-plus"); det.append(mk("summary", null, "Messages précédents"));
+      for (const x of D.coach.slice(1)){ const d = mk("div"); d.style.marginTop = "10px"; d.innerHTML = md(x.contenu); det.append(d); }
+      c.append(det);
+    }
+    v.append(c);
+  }
+  // forme
+  const f = a.forme, cf = carte("Forme du jour");
+  const t = mk("div", "feu"); t.append(mk("i", f.couleur)); const tt = mk("div"); tt.append(mk("div", null, f.titre)); tt.firstChild.style.fontWeight = "700";
+  tt.append(mk("div", "muted", f.conseil)); tt.lastChild.style.fontSize = "13px"; t.append(tt); cf.append(t);
+  const sigs = mk("div"); sigs.style.marginTop = "8px";
+  for (const s of f.signaux){ const r = mk("div", "sig"); r.append(mk("span", null, s.nom)); const d = mk("span"); d.append(mk("b", null, s.court || s.valeur));
+    if (s.points){ d.append(document.createTextNode(" ")); d.append(mk("span", "pts p" + s.points, "+" + s.points)); } r.append(d); sigs.append(r); }
+  cf.append(sigs); v.append(cf);
+  // prochaines
+  const cp = carte("Prochaines séances");
+  const restantes = a.prochaines.filter((p) => !p.realise); // une séance dont le jour compte déjà une sortie n'est plus « à faire »
+  if (!restantes.length) cp.append(mk("div", "vide", "Aucune séance prévue."));
+  for (const p of restantes.slice(0, 5)){ const l = mk("div", "ligne clic"); const g = mk("div");
+    l.setAttribute("role", "button"); l.tabIndex = 0; l.onclick = () => ouvrirSeance(p);
+    l.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); ouvrirSeance(p); } }; g.append(mk("div", "t", p.titre), mk("div", "s", dateC(p.date)));
+    l.append(g, mk("span", "tag " + (p.statut === "envoyee" ? "ok" : "b"), p.statut === "envoyee" ? "sur la montre" : "prévue")); cp.append(l); }
+  v.append(cp);
+  // semaine
+  const s = a.semaine_courante, cs = carte("Semaine en cours");
+  const b = mk("div", "big", String(s.km).replace(".", ",")); b.append(mk("small", null, `/ ${a.cible_hebdo_km} km`)); cs.append(b);
+  cs.append(mk("div", "muted", `${s.nb} sortie${s.nb > 1 ? "s" : ""} · ${String(s.heures).replace(".", ",")} h · ${a.annee.km.toLocaleString("fr-FR")} km en ${a.annee.annee}`));
+  cs.lastChild.style.fontSize = "13px"; cs.lastChild.style.marginTop = "4px";
+  const pr = mk("div", "prog"); const i = mk("i"); i.style.width = Math.min(100, s.km / a.cible_hebdo_km * 100) + "%"; pr.append(i); cs.append(pr);
+  v.append(cs);
+  // sorties
+  const co = carte("Dernières sorties");
+  for (const x of a.sorties.filter((x) => x.est_course).slice(0, 5)){
+    const l = mk("div", "ligne"); const g = mk("div"); g.append(mk("div", "t", x.nom || "Sortie"), mk("div", "s", dateC(x.date_debut)));
+    const d = mk("div", "d"); d.append(mk("div", null, km(x.distance_m) + " km"), mk("div", "muted", allure(x.allure_moy_s_km) + "/km"));
+    l.append(g, d); co.append(l);
+  }
+  v.append(co);
+}
+
+function hall(){
+  const v = document.getElementById("v-hall"), H = D.hall;
+  const NOMS = {"1km":"1 km", "5km":"5 km", "10km":"10 km", semi:"Semi", marathon:"Marathon"};
+  const cr = carte("Records personnels"), g = mk("div", "records");
+  for (const k of ["1km", "5km", "10km", "semi", "marathon"]){
+    const r = H.records[k]; if (!r) continue;
+    const c = mk("div", "rec"); c.append(mk("div", "d", NOMS[k]), mk("div", "v" + (r.actuel.source_chrono === "officiel" ? " officiel" : ""), chrono(r.actuel.chrono_retenu_s)),
+      mk("div", "s", `${r.actuel.nom} · ${dateC(r.actuel.date, {month:"short", year:"numeric"})}`));
+    if (r.precedent) c.append(mk("div", "p", `Avant : ${chrono(r.precedent.chrono_retenu_s)} (${dateC(r.precedent.date, {month:"short", year:"numeric"})})`));
+    g.append(c);
+  }
+  cr.append(g); v.append(cr);
+  const six = H.majors.six_star, faits = H.majors.faits.filter((x) => six.includes(x));
+  const cm = carte(`Six Star : ${faits.length}/6`); const ms = mk("div"); ms.style.display = "flex"; ms.style.flexWrap = "wrap"; ms.style.gap = "6px";
+  for (const x of six) ms.append(mk("span", "tag" + (faits.includes(x) ? " a" : ""), x)); cm.append(ms); v.append(cm);
+  const cf = carte("Mes courses"), fr = mk("div", "frise");
+  const courses = H.courses.filter((c) => ["marathon", "semi"].includes(c.categorie)).sort((a, b) => a.date < b.date ? 1 : -1);
+  let an = null;
+  for (const c of courses){
+    if (c.date.slice(0, 4) !== an){ an = c.date.slice(0, 4); const a = mk("div", "an"); a.append(mk("span", null, an)); fr.append(a); }
+    const e = mk("div", "ev " + (c.categorie === "marathon" ? "m" : "s")), d = mk("details"), su = mk("summary");
+    su.append(mk("div", "n", c.lieu || c.nom));
+    su.append(mk("div", "c" + (c.statut === "a_venir" ? " avenir" : c.chrono_officiel_s ? " officiel" : ""), c.statut === "a_venir" ? "à venir" : chrono(c.chrono_retenu_s)));
+    d.append(su);
+    const x = mk("div", "x");
+    const bouts = [dateC(c.date, {day:"numeric", month:"long", year:"numeric"})];
+    if (c.moities) bouts.push(`1re moitié ${allure(c.moities.allure_1_s_km)}, 2e ${allure(c.moities.allure_2_s_km)}`);
+    if (c.fc_moy) bouts.push(`FC ${Math.round(c.fc_moy)}`);
+    if (c.temperature_c != null) bouts.push(`${Math.round(c.temperature_c)} °C, vent ${Math.round((c.vent_ms || 0) * 3.6)} km/h`);
+    x.append(mk("div", null, bouts.join(" · ")));
+    if (c.contexte) x.append(mk("div", null, c.contexte));
+    if (c.lecon) x.append(mk("div", null, "Leçon : " + c.lecon));
+    d.append(x); e.append(d); fr.append(e);
+  }
+  cf.append(fr); v.append(cf);
+}
+
+function sante(){
+  const v = document.getElementById("v-sante");
+  const seg = mk("div", "seg"), zones = {};
+  for (const [k, l] of [["pepins", "Santé"], ["nutrition", "Nutrition"], ["equipement", "Équipement"]]){
+    const b = mk("button", null, l); b.type = "button"; b.onclick = () => { for (const x of seg.children) x.classList.toggle("on", x === b); for (const z in zones) zones[z].hidden = z !== k; };
+    seg.append(b); zones[k] = mk("div"); }
+  v.append(seg, ...Object.values(zones)); seg.firstChild.click();
+  // balance (résumé : la tendance, pas la pesée du jour)
+  if (D.corps){
+    const B = D.corps, n1 = (v) => v == null ? "–" : v.toFixed(1).replace(".", ","), sg = (v) => v == null ? "" : (v > 0 ? "+" : "") + n1(v) + " kg sur 28 j";
+    const cb = carte("Balance"), gr = mk("div", "records");
+    for (const [l, v, x] of [["Poids, moyenne 7 j", n1(B.dernier.poids_7j) + " kg", sg(B.delta_poids_28j)], ["Muscle, moyenne 7 j", n1(B.dernier.muscle_7j) + " kg", sg(B.delta_muscle_28j)]]){
+      const c = mk("div", "rec"); c.append(mk("div", "d", l), mk("div", "v", v)); c.lastChild.style.color = "var(--ink)"; if (x) c.append(mk("div", "s", x)); gr.append(c); }
+    cb.append(gr);
+    cb.append(mk("div", "muted", `Dernière pesée : ${dateC(B.dernier.jour)} à ${B.dernier.heure}, ${n1(B.dernier.poids)} kg` + (B.dernier.mg_pct != null ? `, masse grasse ${n1(B.dernier.mg_pct)} %` : "")));
+    cb.lastChild.style.cssText = "font-size:12.5px;margin-top:8px";
+    zones.pepins.append(cb);
+  }
+  // santé
+  const S = D.sante, cs = carte("Blessures et pépins");
+  const STAT = {actif:["actif","ko"], surveillance:["à surveiller","warn"], resolu:["résolu","ok"]};
+  for (const e of S.evenements){ const l = mk("div", "ligne"); const g = mk("div"); g.append(mk("div", "t", e.titre), mk("div", "s", [e.debut_texte || e.debut, e.zone].filter(Boolean).join(" · ")));
+    if (e.traitement) g.append(mk("div", "s", e.traitement)); const st = STAT[e.statut] || [e.statut, ""]; l.append(g, mk("span", "tag " + st[1], st[0])); cs.append(l); }
+  zones.pepins.append(cs);
+  // nutrition
+  const N = D.nutrition, cn = carte("Protocoles");
+  for (const p of N.protocoles){ const l = mk("div"); l.style.padding = "8px 0"; l.style.borderBottom = "1px solid var(--line)"; l.append(mk("div", "t", p.nom)); l.firstChild.style.fontWeight = "600";
+    for (const [k, t] of [["Prévu", p.prevu], ["Réalisé", p.realise], ["Retour", p.notes]]) if (t){ const d = mk("div", "s", `${k} : ${t}`); d.style.fontSize = "13px"; d.style.color = "var(--muted)"; l.append(d); }
+    cn.append(l); }
+  zones.nutrition.append(cn);
+  const cpr = carte("Produits");
+  for (const x of N.produits){ const l = mk("div", "ligne"); l.append(mk("div", "t", `${x.marque} ${x.nom}`), mk("div", "d", `${x.glucides_g ?? "–"} g` + (x.cafeine_mg ? ` · ${x.cafeine_mg} mg caf.` : ""))); cpr.append(l); }
+  zones.nutrition.append(cpr);
+  // équipement
+  const eq = S.equipements || [];
+  if (!eq.length) zones.equipement.append(Object.assign(carte(), {textContent: "Aucun équipement synchronisé pour l'instant."}));
+  for (const e of eq.filter((x) => x.statut !== "retire")){
+    const c = carte(); c.classList.add("eq");
+    const h = mk("div", "ligne"); h.style.border = "0"; h.style.padding = "0";
+    const g = mk("div"); g.append(mk("div", "t", e.nom || [e.marque, e.modele].filter(Boolean).join(" ")), mk("div", "s", [e.marque, e.modele].filter(Boolean).join(" ")));
+    h.append(g, mk("span", "tag " + (e.categorie === "semelles" ? "b" : "a"), e.categorie === "semelles" ? "Semelles" : e.categorie === "chaussures" ? "Chaussures" : "Autre")); c.append(h);
+    const k = mk("div", "km", e.km_total != null ? Math.round(e.km_total) + " km" : "–"); if (e.km_max) k.append(mk("span", "muted", ` / ${Math.round(e.km_max)}`)); c.append(k);
+    if (e.km_max && e.km_total != null){ const p = e.km_total / e.km_max * 100, b = mk("div", "barre"), i = mk("i", p >= 100 ? "k" : p >= 80 ? "w" : null); i.style.width = Math.min(100, p) + "%"; b.append(i); c.append(b); }
+    zones.equipement.append(c);
+  }
+  const ret = eq.filter((x) => x.statut === "retire");
+  if (ret.length){ const c = carte(`Retiré (${ret.length})`); for (const e of ret){ const l = mk("div", "ligne"); l.append(mk("div", "t", e.nom || e.modele || "–"), mk("div", "d", e.km_total != null ? Math.round(e.km_total) + " km" : "–")); c.append(l); } zones.equipement.append(c); }
+}
+
+function montrer(){
+  const v = ["accueil", "hall", "sante"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "accueil";
+  for (const id of ["accueil", "hall", "sante"]) document.getElementById("v-" + id).hidden = id !== v;
+  for (const a of document.querySelectorAll("nav.onglets a")) a.classList.toggle("on", a.dataset.v === v);
+  scrollTo(0, 0);
+}
+if (!D){ document.getElementById("v-accueil").append(mk("div", "vide", "Page modèle : les données sont ajoutées par le cockpit à chaque synchro.")); }
+else {
+  document.getElementById("maj").textContent = "Mise à jour\n" + dateC(D.genere_le, {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
+  document.getElementById("maj").style.whiteSpace = "pre-line";
+  accueil(); hall(); sante();
+}
+addEventListener("hashchange", montrer); montrer();
+</script>
+</body>
+</html>

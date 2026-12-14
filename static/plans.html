@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constructeur de plan · Cockpit</title>
+<link rel="icon" type="image/svg+xml" href="/icone.svg">
+<link rel="apple-touch-icon" href="/icone-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#15181d">
+<script src="/dates.js"></script>
+<script src="/replanifier.js"></script>
+<script src="/calendrier.js"></script>
+<script src="/seance-detail.js"></script>
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--panel-2:#f0f2f5;--ink:#15181d;--muted:#6a717d;--line:#e2e5ea;--accent:#e4572e;--accent-soft:#fbe3db;--chip:#eef0f3;
+  --ok:#1f9d55;--ok-soft:#e3f5ea;--warn:#9a6b00;--warn-soft:#fff3d6;--ko:#b33;--ko-soft:#fde7e7;--blue:#2f6fd6;--blue-soft:#e3edfb;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1115;--panel:#171a20;--panel-2:#1d2129;--ink:#e8eaed;--muted:#8b93a1;--line:#262b34;--accent:#ff6a3d;--accent-soft:#3a2219;--chip:#222731;
+  --ok-soft:#173023;--ok:#6fdc9c;--warn-soft:#33290f;--warn:#f0c35a;--ko-soft:#3a1d1d;--ko:#ff8f8f;--blue:#6aa8ff;--blue-soft:#1a2740}}
+:root[data-theme="dark"]{--bg:#0f1115;--panel:#171a20;--panel-2:#1d2129;--ink:#e8eaed;--muted:#8b93a1;--line:#262b34;--accent:#ff6a3d;--accent-soft:#3a2219;--chip:#222731;
+  --ok-soft:#173023;--ok:#6fdc9c;--warn-soft:#33290f;--warn:#f0c35a;--ko-soft:#3a1d1d;--ko:#ff8f8f;--blue:#6aa8ff;--blue-soft:#1a2740}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:18px;margin:0;letter-spacing:.02em}h1 b{color:var(--accent)}
+.nav{display:flex;gap:4px;margin-left:8px;flex-wrap:wrap}.nav a{color:var(--muted);text-decoration:none;font-size:13px;padding:5px 10px;border-radius:8px}
+.nav a.on{background:var(--panel);color:var(--ink);border:1px solid var(--line)}.nav a:hover{color:var(--ink)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px;font-weight:600}
+.tag{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:99px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.warn{background:var(--warn-soft);color:var(--warn)}.tag.ko{background:var(--ko-soft);color:var(--ko)}
+.tag.a{background:var(--accent-soft);color:var(--accent)}.tag.b{background:var(--blue-soft);color:var(--blue)}
+.err{background:var(--ko-soft);color:var(--ko);padding:12px 14px;border-radius:10px;display:none;margin-bottom:12px}
+.muted{color:var(--muted)}.mono{font-family:var(--mono)}
+
+.obj{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.obj .big{font:600 26px var(--mono)} .obj .sub{color:var(--muted);font-size:13px}
+.kpis{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+.kpi{background:var(--panel-2);border-radius:10px;padding:8px 12px;min-width:110px}.kpi .l{font-size:11px;color:var(--muted)}.kpi .v{font:600 18px var(--mono)}
+.sem{margin-top:14px}
+.bandeau{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.pl{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 13px;cursor:pointer;text-align:left;color:var(--ink);font:13px var(--sans);min-width:190px}
+.pl.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.pl .n{font-weight:700}.pl .d{font-size:11.5px;color:var(--muted);margin-top:2px}.pl .tag{margin-top:6px}
+.sem-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.sem-h .t{font-weight:700;font-size:15px}.sem-h .o{color:var(--muted);font-size:13px;flex-basis:100%}
+.sem.cur{border-color:var(--accent)}
+.jours{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+@media (max-width:900px){.jours{grid-template-columns:1fr}}
+.j{background:var(--panel-2);border-radius:10px;padding:9px 10px;min-height:86px;font-size:12.5px}
+.j.vide{opacity:.45}.j .d{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.j .ti{font-weight:600;margin:4px 0 4px;line-height:1.3}
+.j .li{font:11px/1.5 var(--mono);color:var(--muted)}
+.j .but{font-size:11.5px;color:var(--muted);margin-top:4px;font-style:italic}
+.j.course{background:var(--accent-soft)}
+.j .re{margin-top:6px;font-size:11.5px}.j .re a{color:var(--ok);text-decoration:none}
+button.go{background:var(--accent);color:#fff;border:0;border-radius:9px;padding:7px 13px;font:600 12.5px var(--sans);cursor:pointer;margin-left:auto}
+button.go:disabled{opacity:.4;cursor:not-allowed}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;padding:40px 12px;overflow:auto;z-index:9}
+.modal .box{background:var(--panel);border-radius:14px;max-width:640px;width:100%;padding:18px;border:1px solid var(--line)}
+.ap{border-top:1px solid var(--line);padding:10px 0}.ap .t{font-weight:600}.ap .li{font:12px/1.7 var(--mono);color:var(--muted)}
+.gf{padding:6px 10px;border-radius:8px;font-size:12.5px;margin-top:5px}.gf.info{background:var(--panel-2);color:var(--muted)}.gf.alerte{background:var(--warn-soft);color:var(--warn)}.gf.bloquant{background:var(--ko-soft);color:var(--ko)}
+.acts{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+button.sec{background:none;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 13px;cursor:pointer}
+
+.bib{margin-top:22px}
+.bib-h{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.bib-h h2{font-size:15px;margin:0 0 4px}.bib-h p{margin:0;color:var(--muted);font-size:13px;max-width:62ch}
+.bib-new{background:var(--accent);color:#fff;text-decoration:none;border-radius:9px;padding:7px 12px;font:600 12.5px var(--sans);white-space:nowrap}
+.bib-barre{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.bib-seg{display:inline-flex;background:var(--panel-2);border-radius:8px;padding:2px;gap:2px;flex-wrap:wrap}
+.bib-seg button{border:0;background:none;color:var(--muted);font:600 12px var(--sans);padding:5px 11px;border-radius:6px;cursor:pointer}
+.bib-seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.bib input[type=search]{flex:1;min-width:180px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);font:13px var(--sans)}
+.bib-compte{color:var(--muted);font-size:12.5px}
+.bib-scroll{overflow-x:auto}
+.bib-tbl{width:100%;border-collapse:collapse;min-width:620px}
+.bib-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+.bib-tbl td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.bib-tbl tr:last-child td{border-bottom:0}
+.bib-tbl td.n,.bib-tbl th.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+.bib-tbl td.date{white-space:nowrap;color:var(--muted);font-size:12.5px}
+.bib-tbl tbody tr.clic{cursor:pointer}.bib-tbl tbody tr.clic:hover td{background:var(--panel-2)}
+.bib .res{font-family:var(--mono);font-size:12.5px}.bib .nom{font-size:12.5px;color:var(--muted);margin-top:2px}
+.bib .nb{font:600 18px var(--mono);color:var(--accent)}
+.bib .hist{font-size:12px;color:var(--muted);margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 10px}
+.bib .hist a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--line)}.bib .hist a:hover{color:var(--accent)}
+.bib button.prog{border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:5px 10px;font:600 12px var(--sans);cursor:pointer}
+.bib-plus{margin-top:10px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 13px;cursor:pointer;font:600 12.5px var(--sans)}
+.ba{margin-top:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:8px;padding:5px 11px;font:600 12px var(--sans);cursor:pointer}.ba:hover{border-color:var(--accent);color:var(--accent)}
+.arch{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,2fr);gap:6px 16px;align-items:center;text-align:left;width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;cursor:pointer;color:var(--ink);font:13px var(--sans)}
+.arch:hover,.arch.on{border-color:var(--accent)}.arch .n{font-weight:700}.arch .m{color:var(--muted);font-size:12px}.arch .r{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:760px){.arch{grid-template-columns:1fr}.arch .r{justify-content:flex-start}}
+.acces{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 14px}
+.acces a{font:600 12.5px var(--sans);color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent);border-radius:99px;padding:5px 13px;text-decoration:none}
+.acces a:hover{background:var(--accent);color:#fff}
+html{scroll-behavior:smooth}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.bib{scroll-margin-top:14px}.bib:target{animation:bibflash 1.6s ease-out}
+@keyframes bibflash{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 3px transparent}}
+
+.cp{margin-top:22px;scroll-margin-top:14px}.cp:target{animation:bibflash 1.6s ease-out}
+.cp-h{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.cp-h h2{font-size:15px;margin:0 0 4px}.cp-h p{margin:0;color:var(--muted);font-size:13px;max-width:70ch}
+.cp-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px 16px;margin-bottom:12px}
+.cp label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.cp input,.cp select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);font:13px var(--sans)}
+.cp .hms{display:flex;gap:6px}.cp .hms input{min-width:0;text-align:center}
+.cp .aide{font-size:11.5px;color:var(--muted);margin-top:3px}
+.cp .jj{display:flex;gap:6px;flex-wrap:wrap}.cp .jj label{display:inline-flex;align-items:center;gap:5px;margin:0;padding:5px 10px;border:1px solid var(--line);border-radius:99px;font-weight:600;cursor:pointer;color:var(--ink)}
+.cp .jj input{width:auto;padding:0}.cp .jj label.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.cp details.opt{margin:4px 0 12px}.cp details.opt summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:12.5px;margin-bottom:10px}
+.cp .barre{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.cp-res{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.cp-res .kpis{margin:0 0 10px}.cp-res .gf{margin:6px 0}
+.cp-sem{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--panel)}
+.cp-sem summary{cursor:pointer;padding:9px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;list-style:none}
+.cp-sem summary::-webkit-details-marker{display:none}.cp-sem summary b{font-size:13.5px}
+.cp-sem .jours{padding:0 12px 12px}
+.ok-cp{background:var(--ok-soft);color:var(--ok);padding:10px 14px;border-radius:10px;margin-bottom:12px;display:none}
+.calc-l input.mauvais{border-color:var(--bad,#d33)}
+.bib:target{animation:bibflash 1.6s ease-out}
+.calc-l{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1.2fr) minmax(0,1fr);gap:14px;margin-top:12px}
+.cg{border:1px solid var(--line);border-radius:12px;background:var(--panel-2);padding:10px 12px 12px}
+.cg .ct{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.cg .hms{display:flex;gap:8px}.cg .cu{flex:1;min-width:0;text-align:center}
+.cg input{width:100%;padding:8px 4px;text-align:center;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);font:14px var(--mono)}
+.cg input.mauvais{border-color:var(--bad,#d33)}
+.cg small{display:block;margin-top:4px;font-size:11px;color:var(--muted)}
+@media (max-width:640px){.calc-l{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#predicteur{--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #predicteur{--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500}}
+:root[data-theme="dark"] #predicteur{--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500}
+#pred-seg button{white-space:nowrap}
+.pred-grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:720px){.pred-grille{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pred-tuile{background:var(--panel-2);border-radius:10px;padding:12px 14px}
+.pred-tuile .l{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.pred-tuile .v{font:600 26px/1.2 var(--mono);margin-top:4px}
+.pred-tuile .a{font:12px var(--mono);color:var(--muted);margin-top:2px;min-height:1.2em}
+.pred-tuile .d{font-size:11.5px;color:var(--muted);margin-top:8px}
+.pred-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.pred-chips button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:none;color:var(--ink);font:600 12px var(--sans);padding:5px 11px;border-radius:999px;cursor:pointer}
+.pred-chips button.on{background:var(--panel-2);border-color:var(--muted)}
+.pred-zone{position:relative}
+.pred-zone:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.pred-tip{position:absolute;top:6px;display:none;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.15);min-width:170px;z-index:2}
+.pred-tip .j{color:var(--muted);margin-bottom:4px}
+.pred-tip .r{display:flex;align-items:center;gap:6px;white-space:nowrap;color:var(--muted)}
+.pred-tip .r b{font:600 12px var(--mono);color:var(--ink);margin-left:auto;padding-left:12px}
+.pred-vide{color:var(--muted);font-size:13px;padding:8px 0}
+#predicteur svg text{fill:var(--muted);font:10.5px var(--sans)}
+#predicteur .seg{display:inline-flex;background:var(--panel-2);border-radius:8px;padding:2px;gap:2px}
+#predicteur .seg button{border:0;background:none;color:var(--muted);font:600 11.5px var(--sans);padding:4px 10px;border-radius:6px;cursor:pointer}
+#predicteur .seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+#predicteur .vol-note{font-size:12px;color:var(--muted);margin-top:4px;min-height:16px}
+#predicteur .det{margin-top:12px}#predicteur .det summary{cursor:pointer;color:var(--muted);font-size:12px;margin-bottom:8px}
+#predicteur .scroll{overflow-x:auto;margin:0 -4px}
+#predicteur .tbl{width:100%;border-collapse:collapse}
+#predicteur .tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+#predicteur .tbl td{padding:9px 8px;border-bottom:1px solid var(--line)}
+#predicteur .tbl tr:last-child td{border-bottom:0}
+.lien-guide{font-size:12.5px;font-weight:700;color:#2a1c00;background:#ffc233;text-decoration:none;border:1px solid #e9a800;border-radius:99px;padding:4px 12px;box-shadow:0 1px 3px rgba(233,168,0,.35)}
+.lien-guide:hover{background:#ffb000;color:#1a1100}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>COCKPIT <b>RUNNING</b></h1><nav class="nav"><a href="/">Accueil</a><a href="/plans.html" class=on>Constructeur de plan</a><a href="/explorer.html">Data Analytique</a><a href="/hall.html">Hall of Fame</a><a href="/sante.html">Santé · Nutrition</a><a href="/reglages.html">Réglages</a></nav><a class="lien-guide" href="/guide.html" target="_blank" rel="noopener" title="Guide d'utilisation du cockpit (nouvel onglet)">User guide</a></header>
+  <div class="acces" aria-label="Accès rapide"><a href="#constructeur">Constructeur de plan ↓</a><a href="#bibliotheque">Créateur de séance ↓</a><a href="#calculateur">Calculateur Allure ↓</a><a href="#predicteur">Prédicteur ↓</a><a href="#archive">Archive ↓</a></div>
+  <div class="err" id="err"></div>
+  <section class="cp card" id="constructeur" data-zone="Constructeur de plan">
+    <div class="cp-h"><div><h2>Constructeur de plan</h2>
+      <p>Réponds aux questions, le cockpit calcule un plan complet (phases, volumes, séances, allures). Tu vois l'aperçu, tu le valides, il arrive en séances « prévues ». Rien ne part vers Garmin tant que tu ne l'envoies pas toi-même.</p></div>
+      <span class="tag" id="cp-coach"></span></div>
+    <div class="ok-cp" id="cp-ok"></div>
+    <div class="cp-grille">
+      <div><label for="cp-course">Course visée</label><select id="cp-course"><option value="5">5 km</option><option value="10" selected>10 km</option><option value="21.0975">Semi-marathon</option><option value="42.195">Marathon</option><option value="autre">Autre distance…</option></select></div>
+      <div id="cp-autre-b" hidden><label for="cp-autre">Distance (km)</label><input type="number" id="cp-autre" min="3" max="60" step="0.1" placeholder="ex. 15"></div>
+      <div><label for="cp-date">Date de la course</label><input type="hidden" id="cp-date"></div>
+      <div><label for="cp-nom">Nom du plan (facultatif)</label><input type="text" id="cp-nom" maxlength="80" placeholder="ex. Marathon de Nantes"></div>
+      <div><label for="cp-lieu">Lieu (facultatif)</label><input type="text" id="cp-lieu" maxlength="40" placeholder="ex. Nantes"></div>
+      <div><label for="cp-niveau">Ton niveau</label><select id="cp-niveau"><option value="debutant">Débutant</option><option value="intermediaire" selected>Intermédiaire</option><option value="confirme">Confirmé</option></select><div class="aide">Règle l'intensité et la progression.</div></div>
+      <div><label for="cp-volume">Volume habituel (km / semaine)</label><input type="number" id="cp-volume" min="5" max="200" step="1"><div class="aide" id="cp-volume-a"></div></div>
+      <div><label for="cp-seances">Séances par semaine</label><select id="cp-seances"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option></select></div>
+      <div><label for="cp-duree">Durée du plan (semaines)</label><input type="number" id="cp-duree" min="3" max="30" step="1"><div class="aide" id="cp-duree-a"></div></div>
+    </div>
+    <div class="cp-grille">
+      <div><label for="cp-vma">Ta VMA (km/h)</label><input type="number" id="cp-vma" min="9" max="25" step="0.1" placeholder="ex. 16.5"><div class="aide">Si tu la connais. Sinon, utilise un chrono récent ci-dessous.</div></div>
+      <div><label>…ou un chrono récent</label><div class="hms"><select id="cp-ref" style="flex:1.4"><option value="5000">5 km</option><option value="10000" selected>10 km</option><option value="21097.5">Semi</option><option value="42195">Marathon</option></select></div>
+        <div class="hms" style="margin-top:6px"><input type="number" id="cp-rh" min="0" placeholder="h"><input type="number" id="cp-rm" min="0" max="59" placeholder="min"><input type="number" id="cp-rs" min="0" max="59" placeholder="s"></div></div>
+      <div><label>Chrono visé (facultatif)</label><div class="hms"><input type="number" id="cp-ch" min="0" placeholder="h"><input type="number" id="cp-cm" min="0" max="59" placeholder="min"><input type="number" id="cp-cs" min="0" max="59" placeholder="s"></div><div class="aide">Vide : le cockpit en propose un réaliste.</div></div>
+    </div>
+    <details class="opt"><summary>Mes jours d'entraînement (facultatif)</summary>
+      <div class="jj" id="cp-jours"></div>
+      <div style="margin-top:10px;max-width:240px"><label for="cp-longue">Jour de la sortie longue</label><select id="cp-longue"></select></div>
+      <div class="aide">Aucun jour coché : le cockpit les choisit selon ton nombre de séances.</div></details>
+    <div class="barre"><button class="go" id="cp-voir" type="button" style="margin-left:0">Prévisualiser le plan</button><span class="muted" id="cp-etat"></span></div>
+    <div class="cp-res" id="cp-res" hidden></div>
+  </section>
+
+  <section class="bib card" id="bibliotheque" data-zone="Créateur de séance type">
+    <div class="bib-h">
+      <div><h2>Créateur de séance type</h2>
+        <p>Repars d'une séance déjà courue (bouton Programmer), ou crée-en une de zéro. Elle part vers Garmin après aperçu et confirmation.</p></div>
+      <a class="bib-new" href="/creer.html">+ Créer de zéro</a>
+    </div>
+    <div class="bib-barre">
+      <div class="bib-seg" id="bib-vue"><button data-v="modeles" class="on">Modèles</button><button data-v="historique">Historique</button></div>
+      <div class="bib-seg" id="bib-types"></div>
+      <input type="search" id="bib-q" placeholder="Rechercher : 30'', 1 km, seuil, semi…" aria-label="Rechercher une séance">
+      <span class="bib-compte" id="bib-compte"></span>
+    </div>
+    <div class="bib-scroll"><table class="bib-tbl"><thead id="bib-thead"></thead><tbody id="bib-tbody"></tbody></table></div>
+    <button class="bib-plus" id="bib-plus" type="button" hidden>Afficher tout</button>
+  </section>
+  <section class="bib card" id="calculateur" data-zone="Calculateur Allure">
+    <div class="bib-h"><div><h2>Calculateur d'allure</h2>
+      <p>Change le temps, l'allure ou la vitesse : les autres champs se recalculent.</p></div></div>
+    <div class="bib-seg" id="calc-pre" role="group" aria-label="Distances usuelles"></div>
+    <div class="calc-l">
+      <div class="cg"><div class="ct">Distance</div><div class="hms"><div class="cu"><input id="calc-d" type="text" inputmode="decimal" autocomplete="off" aria-label="Distance en kilomètres"><small>km</small></div></div></div>
+      <div class="cg"><div class="ct">Temps</div><div class="hms"><div class="cu"><input id="calc-th" type="text" inputmode="numeric" autocomplete="off" aria-label="Heures"><small>h</small></div><div class="cu"><input id="calc-tm" type="text" inputmode="numeric" autocomplete="off" aria-label="Minutes"><small>min</small></div><div class="cu"><input id="calc-ts" type="text" inputmode="numeric" autocomplete="off" aria-label="Secondes"><small>s</small></div></div></div>
+      <div class="cg"><div class="ct">Allure</div><div class="hms"><div class="cu"><input id="calc-am" type="text" inputmode="numeric" autocomplete="off" aria-label="Minutes par km"><small>min</small></div><div class="cu"><input id="calc-as" type="text" inputmode="numeric" autocomplete="off" aria-label="Secondes par km"><small>s/km</small></div></div></div>
+      <div class="cg"><div class="ct">Vitesse</div><div class="hms"><div class="cu"><input id="calc-v" type="text" inputmode="decimal" autocomplete="off" aria-label="Vitesse en km/h"><small>km/h</small></div></div></div>
+    </div>
+  </section>
+  <section class="bib card" id="predicteur" data-zone="Prédicteur de course">
+    <div class="bib-h"><div><h2>Prédicteur de course</h2>
+      <p>Les temps que Garmin te prédit sur 5 km, 10 km, semi et marathon, et leur évolution.</p></div>
+      <div class="seg" id="pred-seg"><button data-p="0">Actuel</button><button data-p="28">4 s</button><button data-p="183">6 mois</button><button data-p="365">1 an</button></div></div>
+    <div id="pred-corps"></div>
+    <div class="vol-note" id="pred-note"></div>
+  </section>
+  <section class="bib card" id="archive" data-zone="Archive">
+    <div class="bib-h"><div><h2>Archive</h2>
+      <p>Les plans terminés que tu as rangés, avec leur résultat. Clique-en un pour revoir ses semaines.</p></div></div>
+    <div id="arch-liste"><div class="muted">Aucun plan archivé. Quand un plan est terminé, ouvre-le et clique « Archiver ce plan ».</div></div>
+  </section>
+</div>
+<script src="/predicteur.js"></script>
+<script>
+"use strict";
+const VERSION_API_ATTENDUE = 28;
+const $ = (id) => document.getElementById(id);
+(() => { try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch(e){} })();
+const fmtAllure = (s) => { if(!s) return "–"; const t=Math.round(s); return `${Math.floor(t/60)}'${String(t%60).padStart(2,"0")}`; };
+const fmtDuree = (s) => { if(!s) return "–"; s=Math.round(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h?`${h}h${String(m).padStart(2,"0")}`:`${m}'`; };
+const JOURS = {lun:"Lun",mar:"Mar",mer:"Mer",jeu:"Jeu",ven:"Ven",sam:"Sam",dim:"Dim"};
+const TYPES = {vma:"VMA", seuil:"Seuil", spe:"Allure spé", sl:"Sortie longue", ef_active:"EF active", ef:"EF", course:"Course"};
+const fmtDate = (iso, o) => new Date(iso).toLocaleDateString("fr-FR", o || {day:"2-digit", month:"2-digit"});
+const mk = (tag, cls, txt) => { const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; };
+async function api(url, corps){
+  const r = await fetch(url, corps ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(corps)} : {cache:"no-store"});
+  const d = await r.json(); if (d.erreur) throw new Error(d.erreur);
+  if ((d.version_api||0) < VERSION_API_ATTENDUE) throw new Error("le serveur tourne sur une ancienne version du code. Arrête-le (Ctrl+C) et relance : python cockpit.py serve");
+  return d;
+}
+function erreur(e){ $("err").textContent = "Erreur : " + e.message; $("err").style.display = "block"; }
+
+let D = null, enCours = null, choisi = null;
+const ETATS = {en_cours:["en cours","a"], a_venir:["à venir","b"], termine:["terminé","ok"], abandonne:["abandonné",""]};
+const fmtChrono = (s) => { s=Math.round(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), r=s%60; return h ? `${h}h${String(m).padStart(2,"0")}'${String(r).padStart(2,"0")}` : `${m}'${String(r).padStart(2,"0")}`; };
+function archive(){
+  const box=$("arch-liste"); box.innerHTML="";
+  const L=D.plans.filter(p=>p.archive);
+  if (!L.length){ box.append(mk("div","muted","Aucun plan archivé. Quand un plan est terminé, ouvre-le et clique « Archiver ce plan ».")); return; }
+  for (const p of L){
+    const r=mk("button","arch"+(p.id===choisi?" on":""));
+    const a=mk("div"); a.append(mk("div","n",p.nom)); a.append(mk("div","m",`${p.type_course} · ${p.lieu} · ${fmtDate(p.date_objectif,{day:"2-digit",month:"2-digit",year:"numeric"})}`));
+    const b=mk("div"); b.append(mk("div",null,"Cible " + fmtChrono(p.chrono_cible_s)));
+    const c=mk("div","r");
+    if (p.resultat){
+      const ec=Math.round(p.resultat.duree_s - p.chrono_cible_s);
+      b.append(mk("div","m",`Résultat ${fmtChrono(p.resultat.duree_s)}`));
+      c.append(mk("span","tag "+(ec<=0?"ok":"warn"), ec===0 ? "pile sur la cible" : `${fmtChrono(Math.abs(ec))} ${ec<0?"sous":"au-dessus de"} la cible`));
+    } else { b.append(mk("div","m","Pas de résultat enregistré")); }
+    c.append(mk("span","tag",`${p.nb_realisees}/${p.nb_seances} séances`));
+    r.append(a,b,c);
+    r.onclick=()=>{ try { sessionStorage.setItem("plan_vue", String(p.id)); } catch(e){} location.href="/#plan-actif"; };
+    box.append(r);
+  }
+}
+function rendre(){ archive(); }
+async function recharger(){ try { D = await api("/api/plans"); rendre(); } catch(e){ erreur(e); } }
+recharger();
+
+/* ---------- Créateur de séance type (ancien onglet Séances) ---------- */
+(() => {
+  const NOMS = {vma:"VMA", seuil:"Seuil", spe:"Allure spé", sl:"Sortie longue", ef_active:"EF active", ef:"EF", course:"Course"};
+  const dCourt = (iso) => new Date(iso).toLocaleDateString("fr-FR", {day:"2-digit", month:"2-digit", year:"2-digit"});
+  let B = null, vue = "modeles", filtre = "", q = "", tout = false;
+  const LIMITE = 12;
+  const cell = (tr, v, cls) => { const td=document.createElement("td"); if(cls) td.className=cls; if (v instanceof Node) td.append(v); else td.textContent = v ?? "–"; tr.append(td); return td; };
+  const etiquette = (t) => mk("span","tag",NOMS[t]||t||"–");
+  const programmer = (aid) => { const b=mk("button","prog","Programmer"); b.type="button"; b.title="Préparer cette séance pour ton calendrier Garmin (aperçu puis confirmation)";
+    b.onclick=(e)=>{ e.stopPropagation(); location.href="/programmer.html?id="+encodeURIComponent(aid); }; return b; };
+  function afficher(){
+    const th=$("bib-thead"), tb=$("bib-tbody"); th.innerHTML=""; tb.innerHTML="";
+    const qq = q.trim().toLowerCase();
+    let lst, total;
+    if (vue === "modeles"){
+      th.innerHTML = "<tr><th class='n'>Fois</th><th>Structure</th><th>Type</th><th class='n'>Dernière</th><th class='n'>Meilleure allure spé</th><th></th></tr>";
+      lst = B.modeles.filter(m => (!filtre || m.type_seance === filtre) && (!qq || m.seances.some(x => (x.resume+" "+x.nom).toLowerCase().includes(qq))));
+      total = lst.length; $("bib-compte").textContent = `${lst.length} modèles · ${B.seances.length} séances`;
+      for (const m of (tout ? lst : lst.slice(0, LIMITE))){
+        const tr=document.createElement("tr");
+        cell(tr, mk("span","nb",String(m.nb)), "n");
+        const c=mk("div"); c.append(mk("div","res",m.seances[0].resume));
+        const h=mk("div","hist");
+        for (const x of m.seances.slice(0,8)){ const a=mk("a",null,`${dCourt(x.date_debut)} · ${fmtAllure(x.allure_specifique_s_km)}/km`); a.href="/sortie.html?id="+encodeURIComponent(x.activity_id); a.title=x.nom||""; h.append(a); }
+        if (m.seances.length>8) h.append(mk("span",null,`+${m.seances.length-8}`));
+        c.append(h); cell(tr, c);
+        cell(tr, etiquette(m.type_seance)); cell(tr, dCourt(m.seances[0].date_debut), "n");
+        const best=Math.min(...m.seances.map(x=>x.allure_specifique_s_km||1e9)); cell(tr, best<1e9?fmtAllure(best)+"/km":"–", "n");
+        cell(tr, programmer(m.seances[0].activity_id)); tb.append(tr);
+      }
+    } else {
+      th.innerHTML = "<tr><th>Date</th><th>Séance</th><th>Type</th><th class='n'>Allure spé</th><th class='n'>Distance</th><th></th></tr>";
+      lst = B.seances.filter(x => (!filtre || x.type_seance === filtre) && (!qq || (x.resume + " " + (x.nom||"") + " " + (x.signature||"")).toLowerCase().includes(qq)));
+      total = lst.length; $("bib-compte").textContent = `${lst.length} séances`;
+      for (const x of (tout ? lst : lst.slice(0, LIMITE))){
+        const tr=document.createElement("tr"); tr.className="clic"; tr.onclick=()=>{ location.href="/sortie.html?id="+encodeURIComponent(x.activity_id); };
+        cell(tr, dCourt(x.date_debut), "date");
+        const c=mk("div"); c.append(mk("div","res",x.resume)); c.append(mk("div","nom",x.nom||"")); cell(tr,c);
+        cell(tr, etiquette(x.type_seance)); cell(tr, fmtAllure(x.allure_specifique_s_km)+"/km", "n");
+        cell(tr, x.distance_m ? (x.distance_m/1000).toFixed(1)+" km" : "–", "n"); cell(tr, programmer(x.activity_id)); tb.append(tr);
+      }
+    }
+    if (!tb.children.length){ const tr=document.createElement("tr"); const td=cell(tr,"Aucune séance pour ce filtre."); td.colSpan=6; td.style.color="var(--muted)"; tb.append(tr); }
+    const plus=$("bib-plus"); plus.hidden = tout || total <= LIMITE; plus.textContent = `Afficher les ${total}`;
+  }
+  (async () => {
+    try {
+      const r = await fetch("/api/seances", {cache:"no-store"}); B = await r.json();
+      if (B.erreur) throw new Error(B.erreur);
+      const presents = [...new Set(B.seances.map(x=>x.type_seance))];
+      const box=$("bib-types"); const bouton=(v,l)=>{ const b=mk("button",v===filtre?"on":null,l); b.type="button"; b.dataset.t=v;
+        b.onclick=()=>{ filtre=v; tout=false; for (const x of box.children) x.classList.toggle("on", x.dataset.t===v); afficher(); }; box.append(b); };
+      bouton("","Tous"); for (const t of Object.keys(NOMS)) if (presents.includes(t)) bouton(t, NOMS[t]);
+      for (const b of $("bib-vue").children){ b.type="button"; b.onclick=()=>{ vue=b.dataset.v; tout=false; for (const x of $("bib-vue").children) x.classList.toggle("on", x===b); afficher(); }; }
+      $("bib-q").oninput=(e)=>{ q=e.target.value; afficher(); };
+      $("bib-plus").onclick=()=>{ tout=true; afficher(); };
+      afficher();
+      if (location.hash === "#bibliotheque") $("bibliotheque").scrollIntoView();
+    } catch(e){ erreur(e); }
+  })();
+})();
+
+/* ---------- Constructeur de plan ---------- */
+(() => {
+  const NJ = {lun:"Lun",mar:"Mar",mer:"Mer",jeu:"Jeu",ven:"Ven",sam:"Sam",dim:"Dim"};
+  let dernier = null;
+  const num = (id) => { const v=$(id).value; return v==="" ? null : Number(v); };
+  const hms = (a,b,c) => { const h=num(a), m=num(b), s=num(c); return (h==null && m==null && s==null) ? null : (h||0)*3600 + (m||0)*60 + (s||0); };
+  const jours = () => [...$("cp-jours").querySelectorAll("input:checked")].map(i=>i.value);
+  function majLongue(){
+    const J = jours().length ? jours() : Object.keys(NJ); const cur=$("cp-longue").value || "dim";
+    $("cp-longue").innerHTML=""; for (const j of J){ const o=mk("option",null,NJ[j]); o.value=j; $("cp-longue").append(o); }
+    $("cp-longue").value = J.includes(cur) ? cur : J[J.length-1];
+  }
+  function reponses(){
+    const r = {niveau:$("cp-niveau").value, date_objectif:$("cp-date").value, volume_km:num("cp-volume"), seances:num("cp-seances"),
+               nom:$("cp-nom").value.trim(), lieu:$("cp-lieu").value.trim()};
+    r.distance_km = $("cp-course").value==="autre" ? num("cp-autre") : Number($("cp-course").value);
+    if (num("cp-vma")!=null) r.vma = num("cp-vma");
+    const ref = hms("cp-rh","cp-rm","cp-rs"); if (ref) { r.ref_distance_m = Number($("cp-ref").value); r.ref_temps_s = ref; }
+    const ch = hms("cp-ch","cp-cm","cp-cs"); if (ch) r.chrono_cible_s = ch;
+    if (num("cp-duree")!=null) r.semaines = num("cp-duree");
+    const J = jours(); if (J.length){ r.jours = J; r.jour_longue = $("cp-longue").value; } else if ($("cp-longue").value) r.jour_longue = $("cp-longue").value;
+    return r;
+  }
+  function semaine(w){
+    const d = mk("details","cp-sem"); const sm = mk("summary");
+    sm.append(mk("b",null,`S${w.num} · ${w.titre}`), mk("span","tag",`~${w.km} km`), mk("span","muted",fmtDate(w.lundi)+" →"));
+    d.append(sm);
+    const g = mk("div","jours");
+    for (const x of w.seances){
+      const j = mk("div","j"+(x.type_seance==="course"?" course":""));
+      j.append(mk("div","d", JOURS[x.jour]+" "+fmtDate(new Date(new Date(w.lundi).getTime() + ["lun","mar","mer","jeu","ven","sam","dim"].indexOf(x.jour)*864e5).toISOString().slice(0,10))));
+      j.append(mk("div","ti",x.titre.replace(/^S\d+ · /,"")));
+      for (const l of (x.lignes||[]).slice(0,5)) j.append(mk("div","li",("· ".repeat(l.niv))+l.texte+(l.cible&&l.cible!=="sans cible"?" "+l.cible:"")));
+      j.append(mk("div","but",x.but)); g.append(j);
+    }
+    d.append(g); return d;
+  }
+  const conseillee = (km) => km<=7.5 ? 8 : km<=15 ? 10 : km<=30 ? 12 : 16;
+  function majDuree(){
+    const km = $("cp-course").value==="autre" ? num("cp-autre") : Number($("cp-course").value); const c = km ? conseillee(km) : null;
+    $("cp-duree").placeholder = c ? `${c} conseillées` : "";
+    $("cp-duree-a").textContent = "Le plan se compte à rebours depuis la course : il démarre à la date calculée, pas aujourd'hui." + (c ? ` Vide : ${c} semaines.` : "");
+  }
+  function afficher(r){
+    const box=$("cp-res"); box.innerHTML=""; box.hidden=false;
+    const R=r.resume, P=r.plan;
+    const k=mk("div","kpis");
+    for (const [l,v] of [["Durée",R.semaines+" semaines"],["Démarre le",fmtDate(R.debut,{weekday:"short",day:"2-digit",month:"2-digit"})],["Pic",R.pic_km+" km/sem"],["VMA",R.vma+" km/h"],["Allure course",R.pct_course+" % VMA"],["Chrono visé",fmtDuree(R.chrono_cible_s)]]){
+      const e=mk("div","kpi"); e.append(mk("div","l",l),mk("div","v",String(v))); k.append(e);
+    }
+    box.append(k);
+    for (const a of r.alertes) box.append(mk("div","gf alerte",a));
+    for (const c of r.chevauche) box.append(mk("div","gf alerte",`Ce plan chevauche « ${c.nom} » (jusqu'au ${fmtDate(c.date_objectif)}) : les séances des deux plans se superposeront.`));
+    if (r.existe) box.append(mk("div","gf bloquant","Un plan avec ce nom et cette date existe déjà : change le nom."));
+    box.append(mk("div","gf info",`Plan « ${P.nom} » · allure de course ${R.pct_course} % de la VMA (${R.source_vma}). Ouvre une semaine pour voir ses séances.`));
+    for (const w of P.semaines) box.append(semaine(w));
+    const b=mk("div","barre"); const ok=mk("button","go","Créer ce plan"); ok.type="button"; ok.style.marginLeft="0"; ok.disabled=!!r.existe;
+    ok.onclick=creer; const mod=mk("button","sec","Modifier mes réponses"); mod.type="button"; mod.onclick=()=>{ box.hidden=true; $("constructeur").scrollIntoView(); };
+    b.append(ok,mod); box.append(b);
+    dernier = r;
+  }
+  async function voir(){
+    $("err").style.display="none"; $("cp-etat").textContent="Calcul…"; $("cp-voir").disabled=true;
+    try { afficher(await api("/api/plan-apercu", {reponses:reponses()})); $("cp-etat").textContent=""; }
+    catch(e){ $("cp-etat").textContent=""; $("cp-res").hidden=true; erreur(e); }
+    $("cp-voir").disabled=false;
+  }
+  async function creer(){
+    try {
+      const r = await api("/api/plan-creer", {reponses:reponses()});
+      $("cp-res").hidden=true; D = await api("/api/plans"); choisi=r.id; try { localStorage.setItem("plan", String(r.id)); } catch(e){}
+      rendre(); const m=$("cp-ok"); m.textContent=`Plan créé : ${r.seances} séances prévues. Retrouve-le sur l'Accueil (section Plan actif) ; envoie les séances vers Garmin semaine par semaine quand tu veux.`; m.style.display="block";
+      window.scrollTo({top:0});
+    } catch(e){ erreur(e); }
+  }
+  $("cp-course").onchange=()=>{ $("cp-autre-b").hidden = $("cp-course").value!=="autre"; majDuree(); };
+  $("cp-autre").oninput=majDuree; majDuree();
+  for (const j of Object.keys(NJ)){
+    const l=mk("label",null,NJ[j]); const i=document.createElement("input"); i.type="checkbox"; i.value=j;
+    i.onchange=()=>{ l.classList.toggle("on", i.checked); majLongue(); }; l.prepend(i); $("cp-jours").append(l);
+  }
+  majLongue(); $("cp-longue").value="dim";
+  $("cp-voir").onclick=voir;
+  const dem = new Date(); dem.setDate(dem.getDate()+1);
+  Calendrier.lier($("cp-date"), {min: `${dem.getFullYear()}-${String(dem.getMonth()+1).padStart(2,"0")}-${String(dem.getDate()).padStart(2,"0")}`, vide:"Choisis la date de la course"});
+  (async () => {
+    try {
+      const d = await api("/api/plan-constructeur");
+      if (d.volume_km) { $("cp-volume").value=d.volume_km; $("cp-volume-a").textContent="Moyenne de tes 4 dernières semaines, modifiable."; }
+      if (d.vma) $("cp-vma").value=d.vma;
+      const c=$("cp-coach"); c.textContent = d.coach_ia ? "Coach IA : disponible" : "Coach IA : non configuré, le constructeur fonctionne sans"; c.className="tag "+(d.coach_ia?"ok":"");
+    } catch(e){ erreur(e); }
+    if (location.hash === "#constructeur") $("constructeur").scrollIntoView();
+  })();
+})();
+
+(() => {
+  const PRE = [["5 km", 5], ["10 km", 10], ["Semi", 21.0975], ["Marathon", 42.195]];
+  const ids = ["d", "th", "tm", "ts", "am", "as", "v"];
+  const E = Object.fromEntries(ids.map((k) => [k, $("calc-" + k)]));
+  const GROUPES = { d: ["d"], t: ["th", "tm", "ts"], a: ["am", "as"], v: ["v"] };
+  let dist = 42.195, tps = 12000;
+  const two = (n) => String(n).padStart(2, "0");
+  const nb = (x) => parseFloat(String(x).trim().replace(",", "."));
+  const ent = (x) => { const t = String(x).trim(); if (t === "") return 0; return /^\d+$/.test(t) ? Number(t) : NaN; };
+  const hms = (s) => { s = Math.round(s); return [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60]; };
+  function afficher(sauf) {
+    if (sauf !== "d") E.d.value = String(Math.round(dist * 1000) / 1000).replace(".", ",");
+    if (sauf !== "t") { const [h, m, r] = hms(tps); E.th.value = String(h); E.tm.value = two(m); E.ts.value = two(r); }
+    if (sauf !== "a") { const sk = Math.round(tps / dist); E.am.value = String(Math.floor(sk / 60)); E.as.value = two(sk % 60); }
+    if (sauf !== "v") E.v.value = (dist / tps * 3600).toFixed(1).replace(".", ",");
+    [...$("calc-pre").children].forEach((b, i) => b.classList.toggle("on", Math.abs(PRE[i][1] - dist) < 0.001));
+  }
+  function lire(g) {
+    let n;
+    if (g === "d") { n = nb(E.d.value); if (n > 0) { tps = tps / dist * n; dist = n; } }
+    else if (g === "t") { n = ent(E.th.value) * 3600 + ent(E.tm.value) * 60 + ent(E.ts.value); if (n > 0) tps = n; }
+    else if (g === "a") { n = ent(E.am.value) * 60 + ent(E.as.value); if (n > 0) tps = n * dist; }
+    else { n = nb(E.v.value); if (n > 0) tps = dist / n * 3600; }
+    const ok = n > 0 && isFinite(n);
+    GROUPES[g].forEach((k) => E[k].classList.toggle("mauvais", !ok));
+    if (ok) afficher(g);
+  }
+  PRE.forEach(([nom, km]) => {
+    const b = mk("button", "", nom); b.type = "button";
+    b.onclick = () => { tps = tps / dist * km; dist = km; ids.forEach((k) => E[k].classList.remove("mauvais")); afficher(); };
+    $("calc-pre").append(b);
+  });
+  Object.entries(GROUPES).forEach(([g, ks]) => ks.forEach((k) => {
+    E[k].addEventListener("input", () => lire(g));
+    E[k].addEventListener("blur", () => { setTimeout(() => { if (!ks.some((x) => document.activeElement === E[x])) { ks.forEach((x) => E[x].classList.remove("mauvais")); afficher(); } }, 0); });
+  }));
+  afficher();
+})();
+Predicteur.monter();
+</script>
+<script src="/suivi.js" defer></script>
+</body>
+</html>
